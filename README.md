@@ -14,12 +14,25 @@ pnpm dev                     # http://localhost:3000
 
 The site runs without Supabase. Contact details show labelled placeholders and the footer shows no studios until the database is connected.
 
+### Full local stack (Docker)
+
+```bash
+npx supabase start -x studio,imgproxy,edge-runtime,logflare,vector,supavisor,realtime,postgres-meta
+npx supabase status -o env          # copy API URL, anon and service_role keys into .env.local
+psql "$DATABASE_URL" -f supabase/dev-data.sql   # LOCAL ONLY: test prices, capacity, test bank account
+node scripts/dev-setup.mjs          # LOCAL ONLY: owner@artido.local / staff@artido.local
+pnpm dev
+```
+
+`dev-data.sql` and `dev-setup.mjs` refuse to run against anything but a local database. Never run them in production.
+
 ## Checks
 
 ```bash
 pnpm lint
 pnpm typecheck
-pnpm test        # database tests: migrations + seed + RLS in embedded Postgres (no Docker needed)
+pnpm test        # database tests: migrations + seed + RLS + booking engine in embedded Postgres (no Docker needed)
+DATABASE_URL=… pnpm test   # also runs the real-Postgres concurrency test (30 simultaneous bookings)
 pnpm build
 ```
 
@@ -52,11 +65,16 @@ CI runs all four on every push and pull request (`.github/workflows/ci.yml`).
 ## Layout
 
 ```
-app/(site)/          public pages (shared header, contact strip, footer, mobile bar)
+app/(site)/          public pages, booking flow (/book), payment and status (/my-booking/[ref]), guest registration (/register/[code])
+app/admin/           staff dashboard (/admin, signed-in staff only; proxy.ts guards it)
+app/admin/print/     A4 print views: attendance, character cards, number cards
 components/site/     site chrome
+components/booking/  booking flow, payment panel, status pages
+components/admin/    dashboard UI kit, sidebar, form fields
 components/ui/       shared UI pieces
 lib/supabase/        public (cache-safe), server (staff session), admin (service role, server-only)
 lib/data/            cached reads, tagged for on-demand revalidation
+lib/server/          booking access cookies, rate limits, admin action helper, session sheets
 supabase/            migrations, seed, CLI config
 tests/db/            database tests
 ```

@@ -1,0 +1,59 @@
+@import "tailwindcss";
+
+/* ---------------------------------------------------------------------------
+   ART I DO design tokens
+   Turquoise dominates; white on blue; cream for alternating surfaces;
+   deep red only for display-heading shadows, small highlights and allergy flags.
+   White on #0097B2 is ~3.5:1: fine for large text and buttons, not small
+   body copy. Use turquoise-deep (#007A90, ~5:1) behind small white text.
+--------------------------------------------------------------------------- */
+@theme {
+  --color-turquoise: #0097b2;
+  --color-turquoise-deep: #007a90;
+  --color-turquoise-ink: #003e4a;
+  --color-turquoise-tint: #e3f4f7;
+  --color-cream: #fff6e9;
+  --color-cream-deep: #f7e8d2;
+  --color-red: #950808;
+  --color-red-bright: #a3141a;
+  --color-ink: #132a30;
+  --color-ink-soft: #46585d;
+
+  --font-display: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+
+  --radius-card: 1.5rem;
+  --shadow-pop: 4px 4px 0 var(--color-red);
+  --shadow-pop-sm: 3px 3px 0 var(--color-red);
+}
+
+/* Hard red offset shadow, as in the logo. No blur. */
+@utility display-shadow {
+  text-shadow: 0.055em 0.055em 0 var(--color-red);
+}
+
+@layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+    scroll-behavior: smooth;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+  body {
+    @apply bg-cream font-sans text-ink antialiased;
+  }
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-red-bright);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+}
