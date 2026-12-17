@@ -8,6 +8,7 @@ import { AllergyBadge, Badge } from "@/components/ui/badge";
 import { buttonClass } from "@/components/ui/button";
 import { AGE_RANGES, ALLERGIES, DIETARY, dateLong, labelFor, lagosToday } from "@/lib/format";
 import { clearCharacters, dealCharacters, swapCharacter } from "./actions";
+import { DatePicker, NumberInput, Select } from "@/components/ui/pickers";
 
 export const metadata = { title: "Session sheets" };
 
@@ -29,14 +30,12 @@ export default async function SessionsPage({ searchParams }: PageProps<"/admin/s
       <PageHeader title="Session sheets" subtitle="Everything the host needs: who is coming, ages, allergies, add-ons and character cards." />
       <form className="mb-6 grid gap-3 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-stone-200 sm:grid-cols-4">
         <div><Label htmlFor="s-loc">Location</Label>
-          <select id="s-loc" name="location" defaultValue={slot?.location ?? locations?.[0]?.id} className={adminInput}>
-            {(locations ?? []).map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}
-          </select></div>
-        <div><Label htmlFor="s-date">Date</Label><input id="s-date" type="date" name="date" defaultValue={date} className={adminInput} /></div>
+          <Select id="s-loc" name="location" defaultValue={slot?.location ?? locations?.[0]?.id} className={adminInput}
+            options={(locations ?? []).map((l) => ({ value: l.id, label: l.name }))} /></div>
+        <div><Label htmlFor="s-date">Date</Label><DatePicker id="s-date" name="date" defaultValue={date} required className={adminInput} /></div>
         <div><Label htmlFor="s-ses">Session</Label>
-          <select id="s-ses" name="session" defaultValue={slot?.session} className={adminInput}>
-            {(templates ?? []).map((t) => <option key={t.id} value={t.id}>{t.label}</option>)}
-          </select></div>
+          <Select id="s-ses" name="session" defaultValue={slot?.session} className={adminInput}
+            options={(templates ?? []).map((t) => ({ value: t.id, label: t.label }))} /></div>
         <div className="flex items-end"><button className={buttonClass("solid", "sm", "w-full normal-case tracking-normal")}>Open sheet</button></div>
       </form>
       {slot ? <Sheet slot={slot} sets={(sets ?? []).map((s) => ({ id: s.id, name: s.name, count: (s.character_set_items as unknown as { count: number }[])[0]?.count ?? 0 }))} allChars={allChars ?? []} /> : (
@@ -110,9 +109,9 @@ async function Sheet({ slot, sets, allChars }: { slot: NonNullable<ReturnType<ty
         <ActionForm action={dealCharacters} confirm={s.dealt.length ? "Re-deal? This replaces the cards already dealt for this session." : undefined} className="flex flex-wrap items-end gap-3">
           {Object.entries(slot).map(([k, v]) => <input key={k} type="hidden" name={k} value={v} />)}
           <div><Label htmlFor="deal-set">Set</Label>
-            <select id="deal-set" name="set" className={adminInput}>{sets.map((x) => <option key={x.id} value={x.id}>{x.name} ({x.count})</option>)}</select></div>
+            <div className="w-56"><Select id="deal-set" name="set" className={adminInput} options={sets.map((x) => ({ value: x.id, label: `${x.name} (${x.count})` }))} /></div></div>
           <div><Label htmlFor="deal-count">Cards</Label>
-            <input id="deal-count" name="count" type="number" min={1} max={200} defaultValue={Math.max(confirmedGuests, 1)} className={`${adminInput} w-24`} /></div>
+            <NumberInput id="deal-count" name="count" min={1} max={200} defaultValue={Math.max(confirmedGuests, 1)} className={`${adminInput} w-32`} /></div>
           <SubmitButton>{s.dealt.length ? "Re-deal" : "Deal cards"}</SubmitButton>
         </ActionForm>
         {s.dealt.length > 0 && (
@@ -124,9 +123,8 @@ async function Sheet({ slot, sets, allChars }: { slot: NonNullable<ReturnType<ty
                   <p className="text-xs text-ink-soft">{d.character.profession}</p>
                   <ActionForm action={swapCharacter} className="mt-2 flex gap-2">
                     <input type="hidden" name="id" value={d.id} />
-                    <select name="character" aria-label={`Swap card ${d.number}`} className={`${adminInput} py-1 text-xs`}>
-                      {spare.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-                    </select>
+                    <div className="min-w-0 flex-1"><Select name="character" aria-label={`Swap card ${d.number}`} placeholder="Swap for…" required className={`${adminInput} py-1 text-xs`}
+                      options={spare.map((c) => ({ value: c.id, label: c.name }))} /></div>
                     <SubmitButton variant="ghost" className="h-8 px-3 text-xs">Swap</SubmitButton>
                   </ActionForm>
                 </li>

@@ -4,6 +4,7 @@ import { PageHeader, Panel, adminInput, Label } from "@/components/admin/ui";
 import { ActionForm, SubmitButton } from "@/components/admin/action-form";
 import { AreaField, Check, SelectField, TextField } from "@/components/admin/fields";
 import { addGalleryItems, deleteGalleryItem, saveGalleryItem } from "../catalogue/actions";
+import { FileDrop, NumberInput } from "@/components/ui/pickers";
 
 export const metadata = { title: "Gallery" };
 
@@ -26,8 +27,8 @@ export default async function GalleryAdmin() {
       <Panel title="Add media" className="mb-6">
         <ActionForm action={addGalleryItems} className="grid gap-4 sm:grid-cols-3">
           <div className="sm:col-span-3">
-            <Label htmlFor="g-up">Upload (JPG, PNG, WebP, MP4; max 5 MB each)</Label>
-            <input id="g-up" type="file" name="upload" multiple accept="image/jpeg,image/png,image/webp,image/avif,video/mp4,video/webm" className="block text-sm file:mr-3 file:rounded-full file:border-0 file:bg-turquoise-tint file:px-4 file:py-2 file:font-semibold" />
+            <Label htmlFor="g-up">Upload</Label>
+            <FileDrop id="g-up" name="upload" multiple accept="image/jpeg,image/png,image/webp,image/avif,video/mp4,video/webm" label="Drop photos or videos here, or click to choose" hint="JPG, PNG, WebP, AVIF, MP4 or WebM, max 5 MB each" />
           </div>
           <AreaField name="urls" label="…or paste links (one per line)" rows={2} className="sm:col-span-3" />
           <SelectField name="category" label="Category" options={CATEGORIES} />
@@ -54,7 +55,7 @@ export default async function GalleryAdmin() {
                   </div>
                   <div className="flex items-center justify-between gap-2">
                     <Check name="published" label="Published" defaultChecked={g.published} />
-                    <input name="sort_order" type="number" defaultValue={g.sort_order} aria-label="Order" className={`${adminInput} w-20`} />
+                    <NumberInput name="sort_order" defaultValue={g.sort_order} aria-label="Order" className={`${adminInput} w-28`} />
                     <SubmitButton variant="ghost" className="h-9">Save</SubmitButton>
                   </div>
                 </ActionForm>

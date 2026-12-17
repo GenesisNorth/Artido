@@ -34,7 +34,7 @@ export function VerifyPaymentForms({ bookingId, reference, total, owner }: { boo
         </div>
         {owner && (
           <label className="mt-3 flex items-start gap-2 text-sm">
-            <input type="checkbox" name="override" className="mt-0.5 size-4 accent-turquoise" />
+            <input type="checkbox" name="override" className="mt-0.5" />
             <span>Accept a different amount (owner only). Explain why in the note.</span>
           </label>
         )}

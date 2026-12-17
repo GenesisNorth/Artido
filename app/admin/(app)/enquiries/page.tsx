@@ -4,6 +4,7 @@ import { requireStaff } from "@/lib/server/staff";
 import { PageHeader, StatusBadge, Table, Td, adminInput } from "@/components/admin/ui";
 import { buttonClass } from "@/components/ui/button";
 import { ENQUIRY_STATUS, dateShort, dateTime, naira } from "@/lib/format";
+import { Select } from "@/components/ui/pickers";
 
 export const metadata = { title: "Private events" };
 
@@ -20,10 +21,8 @@ export default async function EnquiriesPage({ searchParams }: PageProps<"/admin/
     <>
       <PageHeader title="Private events" subtitle="Enquiry → quote → deposit → confirmed. Confirming closes the slot to public bookings." />
       <form className="mb-6 flex flex-wrap gap-2">
-        <select name="status" defaultValue={status} aria-label="Status" className={`${adminInput} w-auto`}>
-          <option value="">All statuses</option>
-          {Object.entries(ENQUIRY_STATUS).map(([v, s]) => <option key={v} value={v}>{s.label}</option>)}
-        </select>
+        <div className="w-52"><Select name="status" defaultValue={status} aria-label="Status" className={adminInput}
+          options={[{ value: "", label: "All statuses" }, ...Object.entries(ENQUIRY_STATUS).map(([v, s]) => ({ value: v, label: s.label }))]} /></div>
         <button className={buttonClass("solid", "sm", "normal-case tracking-normal")}>Filter</button>
       </form>
       {error && <p role="alert" className="mb-4 text-red-bright">Couldn&apos;t load enquiries.</p>}

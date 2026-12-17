@@ -3,6 +3,7 @@ import { serverClient } from "@/lib/supabase/server";
 import { requireOwner } from "@/lib/server/staff";
 import { PageHeader, Panel, Table, Td, adminInput } from "@/components/admin/ui";
 import { dateLong, dateTime, lagosToday, naira, timeOnly } from "@/lib/format";
+import { DatePicker } from "@/components/ui/pickers";
 
 export const metadata = { title: "Reconciliation" };
 
@@ -32,9 +33,10 @@ export default async function ReconcilePage({ searchParams }: PageProps<"/admin/
         subtitle="Tick each line off against the bank statement for the day. Anything here that isn't in the bank needs a conversation."
       />
       <form className="mb-6 flex flex-wrap items-end gap-3" action="/admin/payments/reconcile">
-        <label className="text-sm font-semibold">Day
-          <input type="date" name="date" defaultValue={date} max={lagosToday()} className={`${adminInput} mt-1 w-auto`} />
-        </label>
+        <div className="text-sm font-semibold">
+          <span id="rc-day">Day</span>
+          <div className="mt-1 w-52"><DatePicker name="date" defaultValue={date} max={lagosToday()} required aria-describedby="rc-day" aria-label="Day" className={adminInput} /></div>
+        </div>
         <button className="rounded-full bg-turquoise px-5 py-2.5 text-sm font-bold text-white">Show</button>
       </form>
 

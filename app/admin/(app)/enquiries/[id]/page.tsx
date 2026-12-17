@@ -5,6 +5,7 @@ import { PageHeader, Panel, StatusBadge, adminInput, Label } from "@/components/
 import { ActionForm, SubmitButton } from "@/components/admin/action-form";
 import { dateLong, dateTime, lagosToday, naira, addDays } from "@/lib/format";
 import { confirmPrivateEvent, recordEnquiryPayment, saveEnquiryNotes, sendQuote, setEnquiryStatus } from "../actions";
+import { DatePicker, NumberInput, Select } from "@/components/ui/pickers";
 
 export const metadata = { title: "Enquiry" };
 
@@ -53,8 +54,8 @@ export default async function EnquiryDetail({ params }: PageProps<"/admin/enquir
             <ActionForm action={sendQuote} className="grid gap-3 sm:grid-cols-3">
               <input type="hidden" name="id" value={e.id} />
               <div><Label htmlFor="q-total">Total (₦)</Label><input id="q-total" name="total" inputMode="numeric" required defaultValue={e.quote_total ?? ""} className={adminInput} /></div>
-              <div><Label htmlFor="q-dep">Deposit %</Label><input id="q-dep" name="deposit" type="number" min={0} max={100} defaultValue={e.deposit_percent ?? 50} className={adminInput} /></div>
-              <div><Label htmlFor="q-exp">Valid until</Label><input id="q-exp" name="expiry" type="date" min={today} required defaultValue={e.quote_expiry ?? addDays(today, 7)} className={adminInput} /></div>
+              <div><Label htmlFor="q-dep">Deposit %</Label><NumberInput id="q-dep" name="deposit" min={0} max={100} step={5} defaultValue={e.deposit_percent ?? 50} className={adminInput} /></div>
+              <div><Label htmlFor="q-exp">Valid until</Label><DatePicker id="q-exp" name="expiry" min={today} required defaultValue={e.quote_expiry ?? addDays(today, 7)} className={adminInput} /></div>
               <div className="sm:col-span-3"><Label htmlFor="q-terms">Payment terms and what&apos;s included</Label><textarea id="q-terms" name="terms" rows={4} defaultValue={e.payment_terms ?? ""} className={adminInput} placeholder="e.g. 50% deposit secures the date; balance due 3 days before. Includes figurines, paints, host, decor." /></div>
               <div className="sm:col-span-3"><SubmitButton>{e.quote_total ? "Update and resend quote" : "Send quote"}</SubmitButton></div>
             </ActionForm>
@@ -82,9 +83,9 @@ export default async function EnquiryDetail({ params }: PageProps<"/admin/enquir
             ) : (
               <ActionForm action={confirmPrivateEvent} className="grid gap-3 sm:grid-cols-3">
                 <input type="hidden" name="id" value={e.id} />
-                <div><Label htmlFor="c-loc">Location</Label><select id="c-loc" name="location" defaultValue={e.preferred_location_id ?? undefined} className={adminInput}>{(locations ?? []).map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}</select></div>
-                <div><Label htmlFor="c-date">Date</Label><input id="c-date" name="date" type="date" min={today} defaultValue={e.preferred_date ?? ""} className={adminInput} /></div>
-                <div><Label htmlFor="c-ses">Session</Label><select id="c-ses" name="session" className={adminInput}><option value="">Whole day</option>{(templates ?? []).map((t) => <option key={t.id} value={t.id}>{t.label}</option>)}</select></div>
+                <div><Label htmlFor="c-loc">Location</Label><Select id="c-loc" name="location" defaultValue={e.preferred_location_id ?? undefined} className={adminInput} options={(locations ?? []).map((l) => ({ value: l.id, label: l.name }))} /></div>
+                <div><Label htmlFor="c-date">Date</Label><DatePicker id="c-date" name="date" min={today} required defaultValue={e.preferred_date ?? ""} className={adminInput} /></div>
+                <div><Label htmlFor="c-ses">Session</Label><Select id="c-ses" name="session" defaultValue="" className={adminInput} options={[{ value: "", label: "Whole day" }, ...(templates ?? []).map((t) => ({ value: t.id, label: t.label }))]} /></div>
                 <label className="flex items-center gap-2 text-sm sm:col-span-3"><input type="checkbox" name="override" /> Confirm even if public bookings already exist in that slot (reschedule them yourself)</label>
                 <div className="sm:col-span-3">
                   <p className="mb-2 text-xs text-ink-soft">Needs the quote accepted and paid as agreed (status Accepted, Deposit paid or Paid in full).</p>
@@ -99,10 +100,10 @@ export default async function EnquiryDetail({ params }: PageProps<"/admin/enquir
           <Panel title="Status">
             <ActionForm action={setEnquiryStatus} className="flex gap-2">
               <input type="hidden" name="id" value={e.id} />
-              <select name="status" defaultValue={e.status} aria-label="Status" className={adminInput}>
-                {["new", "contacted", "quoted", "accepted", "lost"].map((s) => <option key={s} value={s}>{s[0].toUpperCase() + s.slice(1)}</option>)}
-                {!["new", "contacted", "quoted", "accepted", "lost"].includes(e.status) && <option value={e.status} disabled>{e.status.replace(/_/g, " ")}</option>}
-              </select>
+              <div className="min-w-0 flex-1"><Select name="status" aria-label="Status" required className={adminInput}
+                defaultValue={["new", "contacted", "quoted", "accepted", "lost"].includes(e.status) ? e.status : ""}
+                placeholder={e.status.replace(/_/g, " ").replace(/^./, (c: string) => c.toUpperCase())}
+                options={["new", "contacted", "quoted", "accepted", "lost"].map((s) => ({ value: s, label: s[0].toUpperCase() + s.slice(1) }))} /></div>
               <SubmitButton variant="ghost">Save</SubmitButton>
             </ActionForm>
             <p className="mt-2 text-xs text-ink-soft">Deposit paid, Paid in full and Confirmed are set by recording payments and confirming.</p>

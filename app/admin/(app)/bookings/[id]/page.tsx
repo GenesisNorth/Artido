@@ -8,6 +8,7 @@ import { ActionForm, SubmitButton } from "@/components/admin/action-form";
 import { AllergyBadge, Badge } from "@/components/ui/badge";
 import { AGE_RANGES, ALLERGIES, DIETARY, dateLong, dateTime, labelFor, lagosToday, naira } from "@/lib/format";
 import { cancelBooking, recordRefund, removeGuest, rescheduleBooking, resendConfirmation, saveNotes, updateGuest } from "../actions";
+import { DatePicker, Select } from "@/components/ui/pickers";
 
 export const metadata = { title: "Booking" };
 
@@ -172,11 +173,10 @@ export default async function BookingDetail({ params }: PageProps<"/admin/bookin
               <ActionForm action={rescheduleBooking}>
                 <input type="hidden" name="id" value={b.id} />
                 <Label htmlFor="rs-date">New date</Label>
-                <input id="rs-date" type="date" name="date" min={lagosToday()} required className={adminInput} />
+                <DatePicker id="rs-date" name="date" min={lagosToday()} required className={adminInput} />
                 <div className="mt-3"><Label htmlFor="rs-session">Session</Label>
-                  <select id="rs-session" name="session" required className={adminInput}>
-                    {(sessions ?? []).filter((s) => !b.has_under_18 || s.open_to_under_18).map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
-                  </select>
+                  <Select id="rs-session" name="session" required className={adminInput}
+                    options={(sessions ?? []).filter((s) => !b.has_under_18 || s.open_to_under_18).map((s) => ({ value: s.id, label: s.label }))} />
                 </div>
                 <p className="mt-2 text-xs text-ink-soft">Same location. Capacity is checked; the organiser and guests are told.</p>
                 <SubmitButton variant="ghost" className="mt-2">Move booking</SubmitButton>
@@ -250,10 +250,8 @@ function RefundPanel({ b, owner, byName }: { b: BookingRow; owner: boolean; byNa
         <ActionForm action={recordRefund} className="mt-4 grid gap-3 sm:grid-cols-[auto_1fr_2fr_auto] sm:items-end">
           <input type="hidden" name="id" value={b.id} />
           <div><Label htmlFor="rf-outcome">Outcome</Label>
-            <select id="rf-outcome" name="outcome" className={adminInput} defaultValue="refunded">
-              <option value="refunded">Refunded</option>
-              <option value="not_refunded">Not refunded</option>
-            </select>
+            <div className="sm:w-40"><Select id="rf-outcome" name="outcome" className={adminInput} defaultValue="refunded"
+              options={[{ value: "refunded", label: "Refunded" }, { value: "not_refunded", label: "Not refunded" }]} /></div>
           </div>
           <div><Label htmlFor="rf-amount">Amount sent back (₦)</Label><input id="rf-amount" name="amount" inputMode="numeric" className={adminInput} placeholder={b.refund_due != null ? String(b.refund_due) : ""} /></div>
           <div><Label htmlFor="rf-note">Note</Label><input id="rf-note" name="note" className={adminInput} placeholder="e.g. Sent from GTB 14:10, or: no refund under the cancellation policy" /></div>
@@ -276,18 +274,16 @@ function GuestFix({ guest: g }: { guest: GuestRow }) {
           <div><Label htmlFor={`gk-${g.id}`}>Nickname</Label><input id={`gk-${g.id}`} name="nickname" defaultValue={g.nickname ?? ""} className={adminInput} /></div>
           <div><Label htmlFor={`ge-${g.id}`}>Email</Label><input id={`ge-${g.id}`} type="email" name="email" defaultValue={g.email} required className={adminInput} /></div>
           <div><Label htmlFor={`ga-${g.id}`}>Age range</Label>
-            <select id={`ga-${g.id}`} name="age_range" defaultValue={g.age_range} className={adminInput}>
-              {AGE_RANGES.map((a) => <option key={a.value} value={a.value}>{a.label}</option>)}
-            </select>
+            <Select id={`ga-${g.id}`} name="age_range" defaultValue={g.age_range} className={adminInput} options={AGE_RANGES} />
           </div>
           <fieldset><legend className="text-xs font-bold uppercase tracking-wide text-ink-soft">Allergies</legend>
             <div className="mt-1 grid grid-cols-2 gap-1 text-sm">
-              {ALLERGIES.map((a) => <label key={a.value} className="flex items-center gap-2"><input type="checkbox" name="allergies" value={a.value} defaultChecked={g.allergies.includes(a.value)} className="size-4 accent-turquoise" />{a.label}</label>)}
+              {ALLERGIES.map((a) => <label key={a.value} className="flex items-center gap-2"><input type="checkbox" name="allergies" value={a.value} defaultChecked={g.allergies.includes(a.value)} />{a.label}</label>)}
             </div>
           </fieldset>
           <fieldset><legend className="text-xs font-bold uppercase tracking-wide text-ink-soft">Dietary</legend>
             <div className="mt-1 grid grid-cols-2 gap-1 text-sm">
-              {DIETARY.map((d) => <label key={d.value} className="flex items-center gap-2"><input type="checkbox" name="dietary" value={d.value} defaultChecked={g.dietary.includes(d.value)} className="size-4 accent-turquoise" />{d.label}</label>)}
+              {DIETARY.map((d) => <label key={d.value} className="flex items-center gap-2"><input type="checkbox" name="dietary" value={d.value} defaultChecked={g.dietary.includes(d.value)} />{d.label}</label>)}
             </div>
           </fieldset>
           <div><Label htmlFor={`gx-${g.id}`}>Allergy notes</Label><input id={`gx-${g.id}`} name="allergy_notes" defaultValue={g.allergy_notes ?? ""} className={adminInput} /></div>

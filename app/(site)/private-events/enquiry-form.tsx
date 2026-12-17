@@ -6,6 +6,8 @@ import { MessageCircle } from "lucide-react";
 import { buttonClass } from "@/components/ui/button";
 import { CheckboxPill, Field, FormMessage, inputClass } from "@/components/ui/form";
 import { whatsappHref } from "@/lib/contact";
+import { lagosToday } from "@/lib/format";
+import { DatePicker, NumberInput, Select } from "@/components/ui/pickers";
 import { submitEnquiry, type EnquiryState } from "./actions";
 
 const EVENT_TYPES = [
@@ -58,6 +60,12 @@ export function EnquiryForm({
     onChange: () => clear(k),
     className: inputClass,
   });
+  /** The same wiring for the custom pickers (they report changes through onValueChange). */
+  const pick = (k: string) => {
+    const { onChange: _c, defaultValue: _d, ...p } = inputProps(k);
+    void _c; void _d;
+    return { ...p, onValueChange: () => clear(k) };
+  };
 
   return (
     <form
@@ -80,33 +88,25 @@ export function EnquiryForm({
       <fieldset className="grid gap-5 sm:grid-cols-2">
         <legend className="mb-4 font-display text-xl font-extrabold uppercase text-turquoise-ink">Your event</legend>
         <Field label="Preferred location" htmlFor="preferred_location_id">
-          <select {...inputProps("preferred_location_id")} defaultValue={v("preferred_location_id") ?? preset}>
-            <option value="">No preference</option>
-            {locations.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}
-          </select>
+          <Select {...pick("preferred_location_id")} defaultValue={v("preferred_location_id") ?? preset}
+            options={[{ value: "", label: "No preference" }, ...locations.map((l) => ({ value: l.id, label: l.name }))]} />
         </Field>
         <Field label="Type of event" htmlFor="event_type" required error={err("event_type")}>
-          <select {...inputProps("event_type")} defaultValue={v("event_type") ?? ""}>
-            <option value="" disabled>Choose one</option>
-            {EVENT_TYPES.map((t) => <option key={t}>{t}</option>)}
-          </select>
+          <Select {...pick("event_type")} defaultValue={v("event_type") ?? ""} placeholder="Choose one"
+            options={EVENT_TYPES.map((t) => ({ value: t, label: t }))} />
         </Field>
         <Field label="Number of guests" htmlFor="guests" required error={err("guests")}>
-          <input {...inputProps("guests")} type="number" min={2} inputMode="numeric" defaultValue={v("guests") ?? presetGuests} />
+          <NumberInput {...inputProps("guests")} size="lg" min={2} defaultValue={v("guests") ?? presetGuests} />
         </Field>
-        <Field label="Preferred date" htmlFor="preferred_date"><input {...inputProps("preferred_date")} type="date" /></Field>
+        <Field label="Preferred date" htmlFor="preferred_date"><DatePicker {...pick("preferred_date")} defaultValue={v("preferred_date")} min={lagosToday()} placeholder="Choose a date" /></Field>
         <Field label="Preferred time" htmlFor="preferred_time">
-          <select {...inputProps("preferred_time")} defaultValue={v("preferred_time") ?? ""}>
-            <option value="">Any time</option>
-            {TIMES.map((t) => <option key={t}>{t}</option>)}
-          </select>
+          <Select {...pick("preferred_time")} defaultValue={v("preferred_time") ?? ""}
+            options={[{ value: "", label: "Any time" }, ...TIMES.map((t) => ({ value: t, label: t }))]} />
         </Field>
         <Field label="Event duration" htmlFor="duration" hint="For example: 2 hours, half day"><input {...inputProps("duration")} /></Field>
         <Field label="Budget range" htmlFor="budget_band" className="sm:col-span-2">
-          <select {...inputProps("budget_band")} defaultValue={v("budget_band") ?? ""}>
-            <option value="">Choose a range</option>
-            {BUDGETS.map((b) => <option key={b}>{b}</option>)}
-          </select>
+          <Select {...pick("budget_band")} defaultValue={v("budget_band") ?? ""} placeholder="Choose a range"
+            options={BUDGETS.map((b) => ({ value: b, label: b }))} />
         </Field>
         <div className="space-y-2 sm:col-span-2">
           <p className="font-semibold">Preferred activities <span className="font-normal text-ink-soft">(optional)</span></p>

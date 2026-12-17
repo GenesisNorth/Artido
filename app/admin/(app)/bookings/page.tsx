@@ -5,6 +5,7 @@ import { PageHeader, StatusBadge, Table, Td, adminInput } from "@/components/adm
 import { AllergyBadge } from "@/components/ui/badge";
 import { buttonClass } from "@/components/ui/button";
 import { BOOKING_STATUS, dateShort, naira } from "@/lib/format";
+import { DatePicker, Select } from "@/components/ui/pickers";
 
 export const metadata = { title: "Bookings" };
 
@@ -44,17 +45,13 @@ export default async function BookingsPage({ searchParams }: PageProps<"/admin/b
       />
       <form className="mb-6 grid gap-3 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-stone-200 sm:grid-cols-2 lg:grid-cols-6" role="search">
         <input name="q" defaultValue={q} placeholder="AIDO-…, name, email, ART-…" aria-label="Search" className={`${adminInput} lg:col-span-2`} />
-        <select name="status" defaultValue={status} aria-label="Status" className={adminInput}>
-          <option value="">All statuses</option>
-          {Object.entries(BOOKING_STATUS).map(([v, s]) => <option key={v} value={v}>{s.label}</option>)}
-        </select>
-        <select name="location" defaultValue={location} aria-label="Location" className={adminInput}>
-          <option value="">All locations</option>
-          {(locations ?? []).map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}
-        </select>
+        <Select name="status" defaultValue={status} aria-label="Status" className={adminInput}
+          options={[{ value: "", label: "All statuses" }, ...Object.entries(BOOKING_STATUS).map(([v, s]) => ({ value: v, label: s.label }))]} />
+        <Select name="location" defaultValue={location} aria-label="Location" className={adminInput}
+          options={[{ value: "", label: "All locations" }, ...(locations ?? []).map((l) => ({ value: l.id, label: l.name }))]} />
         <div className="flex min-w-0 flex-wrap gap-2 sm:flex-nowrap lg:col-span-2">
-          <input type="date" name="from" defaultValue={from} aria-label="Session from" className={`${adminInput} min-w-0 flex-1`} />
-          <input type="date" name="to" defaultValue={to} aria-label="Session to" className={`${adminInput} min-w-0 flex-1`} />
+          <div className="min-w-0 flex-1"><DatePicker name="from" defaultValue={from} aria-label="Session from" placeholder="From" className={adminInput} /></div>
+          <div className="min-w-0 flex-1"><DatePicker name="to" defaultValue={to} aria-label="Session to" placeholder="To" className={adminInput} /></div>
           <button className={buttonClass("solid", "sm", "normal-case tracking-normal")}>Filter</button>
         </div>
       </form>

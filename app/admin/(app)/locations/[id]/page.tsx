@@ -6,6 +6,7 @@ import { ActionForm, SubmitButton } from "@/components/admin/action-form";
 import { AreaField, PhotosField, SelectField, STATUS_OPTIONS, TextField } from "@/components/admin/fields";
 import { dateShort, lagosToday } from "@/lib/format";
 import { addClosure, removeClosure, saveLocation, saveSessionCapacity } from "../../catalogue/actions";
+import { DatePicker, Select } from "@/components/ui/pickers";
 
 export const metadata = { title: "Location" };
 
@@ -51,7 +52,7 @@ export default async function LocationEdit({ params }: PageProps<"/admin/locatio
             <fieldset className="sm:col-span-2">
               <legend className="mb-1 text-xs font-bold uppercase tracking-wide text-ink-soft">Experiences offered here</legend>
               <div className="flex flex-wrap gap-4">
-                {(exps ?? []).map((e) => <label key={e.id} className="flex items-center gap-2 text-sm"><input type="checkbox" name="experiences" value={e.id} defaultChecked={offered.has(e.id)} className="size-4 accent-turquoise" /> {e.name}</label>)}
+                {(exps ?? []).map((e) => <label key={e.id} className="flex items-center gap-2 text-sm"><input type="checkbox" name="experiences" value={e.id} defaultChecked={offered.has(e.id)} /> {e.name}</label>)}
               </div>
             </fieldset>
             <PhotosField photos={l?.photos} className="sm:col-span-2" />
@@ -80,9 +81,9 @@ export default async function LocationEdit({ params }: PageProps<"/admin/locatio
             <Panel title="Closures">
               <ActionForm action={addClosure} className="space-y-3">
                 <input type="hidden" name="location" value={l.id} />
-                <div><Label htmlFor="cl-date">Date</Label><input id="cl-date" type="date" name="date" min={today} required className={adminInput} /></div>
+                <div><Label htmlFor="cl-date">Date</Label><DatePicker id="cl-date" name="date" min={today} required className={adminInput} /></div>
                 <div><Label htmlFor="cl-ses">Session</Label>
-                  <select id="cl-ses" name="session" className={adminInput}><option value="">Whole day</option>{(templates ?? []).map((t) => <option key={t.id} value={t.id}>{t.label}</option>)}</select></div>
+                  <Select id="cl-ses" name="session" defaultValue="" className={adminInput} options={[{ value: "", label: "Whole day" }, ...(templates ?? []).map((t) => ({ value: t.id, label: t.label }))]} /></div>
                 <div><Label htmlFor="cl-r">Reason (staff only)</Label><input id="cl-r" name="reason" className={adminInput} placeholder="e.g. Venue private hire" /></div>
                 <SubmitButton variant="ghost">Close slot</SubmitButton>
               </ActionForm>

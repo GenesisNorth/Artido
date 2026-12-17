@@ -57,3 +57,41 @@
     border-radius: 6px;
   }
 }
+
+/* Modern checkboxes everywhere (native input, so forms, reset and a11y all stay free). */
+@layer base {
+  input[type="checkbox"]:not(.sr-only) {
+    appearance: none;
+    flex-shrink: 0;
+    width: 1.125rem;
+    height: 1.125rem;
+    border: 2px solid var(--color-stone-300);
+    border-radius: 0.375rem;
+    background: #fff center / 0.75rem no-repeat;
+    cursor: pointer;
+    transition: background-color 120ms, border-color 120ms, box-shadow 120ms;
+  }
+  input[type="checkbox"]:not(.sr-only):hover { border-color: var(--color-turquoise); }
+  input[type="checkbox"]:not(.sr-only):checked {
+    border-color: var(--color-turquoise);
+    background-color: var(--color-turquoise);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 8.5l3 3 6-7'/%3E%3C/svg%3E");
+  }
+  input[type="checkbox"]:not(.sr-only):focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 4px color-mix(in oklab, var(--color-turquoise) 25%, transparent);
+  }
+  input[type="checkbox"][aria-invalid="true"]:not(.sr-only) { border-color: var(--color-red-bright); }
+  input[type="checkbox"]:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  /* Number fields use our own − / + buttons. */
+  input.no-spin::-webkit-outer-spin-button,
+  input.no-spin::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  input.no-spin { -moz-appearance: textfield; appearance: textfield; }
+}
+
+@keyframes pop-in {
+  from { opacity: 0; transform: translateY(-4px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+@utility animate-pop { animation: pop-in 140ms ease-out; }

@@ -3,6 +3,7 @@ import { requireOwner } from "@/lib/server/staff";
 import { PageHeader, Panel, Stat, Table, Td, adminInput } from "@/components/admin/ui";
 import { buttonClass } from "@/components/ui/button";
 import { dateLong, lagosToday, naira } from "@/lib/format";
+import { DatePicker } from "@/components/ui/pickers";
 
 export const metadata = { title: "Reports" };
 
@@ -29,8 +30,9 @@ export default async function ReportsPage({ searchParams }: PageProps<"/admin/re
     <>
       <PageHeader title="Reports" subtitle={`Confirmed sessions from ${dateLong(from)} to ${dateLong(to)}. Figures use the session date.`} />
       <form className="mb-6 flex flex-wrap items-end gap-2">
-        <input type="date" name="from" defaultValue={from} aria-label="From" className={`${adminInput} w-auto`} />
-        <input type="date" name="to" defaultValue={to} aria-label="To" className={`${adminInput} w-auto`} />
+        <div className="w-48"><DatePicker name="from" defaultValue={from} aria-label="From" required className={adminInput} /></div>
+        <span className="pb-2 text-sm text-ink-soft">to</span>
+        <div className="w-48"><DatePicker name="to" defaultValue={to} aria-label="To" required className={adminInput} /></div>
         <button className={buttonClass("solid", "sm", "normal-case tracking-normal")}>Update</button>
       </form>
       {error || !r ? <p role="alert" className="text-red-bright">Couldn&apos;t load the report.</p> : (

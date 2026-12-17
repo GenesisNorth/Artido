@@ -4,7 +4,7 @@ import { Badge, type Tone } from "@/components/ui/badge";
 import { BOOKING_STATUS, ENQUIRY_STATUS } from "@/lib/format";
 
 export const adminInput =
-  "block w-full rounded-xl border-2 border-stone-300 bg-white px-3 py-2 text-sm text-ink focus:border-turquoise focus:outline-none";
+  "block w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm text-ink shadow-sm shadow-stone-900/5 transition placeholder:text-stone-400 hover:border-stone-400 focus:border-turquoise focus:outline-none focus:ring-4 focus:ring-turquoise/15 aria-invalid:border-red-bright";
 
 export function PageHeader({ title, subtitle, actions, back }: { title: string; subtitle?: React.ReactNode; actions?: React.ReactNode; back?: { href: string; label: string } }) {
   return (
