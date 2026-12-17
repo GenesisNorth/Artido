@@ -185,7 +185,7 @@ describe("payment lifecycle", () => {
     expect(n.n).toBe(1);
 
     await svc("select submit_payment_proof($1, 'TRF-2', 'r2.pdf')", [b.booking_id]);
-    const ok = await staff<{ r: { group_code: string } }>("select approve_payment($1) as r", [b.booking_id]);
+    const ok = await staff<{ r: { group_code: string } }>("select approve_payment($1, (select total from bookings where id = $1)) as r", [b.booking_id]);
     expect(ok.r.group_code).toMatch(/^ART-[A-Z2-9]{6}$/);
     expect(await status(b.booking_id)).toBe("confirmed");
   });
@@ -220,7 +220,7 @@ describe("payment lifecycle", () => {
     await svc("select submit_payment_proof($1, 'T', 'r')", [b.booking_id]);
     await expect(
       asRole(db, "authenticated", "00000000-0000-0000-0000-0000000000ff", (tx) =>
-        tx.query("select approve_payment($1)", [b.booking_id])),
+        tx.query("select approve_payment($1, (select total from bookings where id = $1))", [b.booking_id])),
     ).rejects.toThrow("FORBIDDEN");
   });
 });
@@ -229,7 +229,7 @@ describe("guest registration", () => {
   async function confirmed(guests = 6) {
     const b = await book({ guests });
     await svc("select submit_payment_proof($1, 'T', 'r')", [b.booking_id]);
-    const r = await staff<{ r: { group_code: string } }>("select approve_payment($1) as r", [b.booking_id]);
+    const r = await staff<{ r: { group_code: string } }>("select approve_payment($1, (select total from bookings where id = $1)) as r", [b.booking_id]);
     return { ...b, code: r.r.group_code };
   }
   const register = (code: string, email: string, age = "18_plus") =>

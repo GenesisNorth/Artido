@@ -24,7 +24,7 @@ async function confirmedBooking(hoursAhead: number, email = "ada@example.test") 
   })]);
   const id = rows[0].b.booking_id;
   await svc("select submit_payment_proof($1, 'TRF', 'r.pdf')", [id]);
-  await staff("select approve_payment($1)", [id]);
+  await staff("select approve_payment($1, (select total from bookings where id = $1))", [id]);
   await db.query(
     "update bookings set starts_at = now() + make_interval(hours => $2), ends_at = now() + make_interval(hours => $2 + 2), confirmed_at = now() - interval '2 days' where id = $1",
     [id, hoursAhead],

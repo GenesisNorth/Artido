@@ -5,17 +5,20 @@ import { requireStaff } from "@/lib/server/staff";
 import { serverClient } from "@/lib/supabase/server";
 import { Sidebar, type NavItem } from "@/components/admin/sidebar";
 import { signOut } from "../login/actions";
+import { dateTime } from "@/lib/format";
 
 export const metadata: Metadata = { title: { default: "Dashboard", template: "%s · Art I Do dashboard" }, robots: { index: false } };
 
 async function Shell({ children }: { children: React.ReactNode }) {
   const me = await requireStaff();
   const sb = await serverClient();
-  const [{ count: awaiting }, { count: newEnquiries }, { count: failed }] = await Promise.all([
+  const [{ count: awaiting }, { count: newEnquiries }, { count: failed }, { data: bankNotice }] = await Promise.all([
     sb.from("bookings").select("id", { count: "exact", head: true }).eq("status", "awaiting_verification"),
     sb.from("enquiries").select("id", { count: "exact", head: true }).eq("status", "new"),
     sb.from("notifications").select("id", { count: "exact", head: true }).eq("status", "failed"),
+    sb.rpc("bank_change_notice"),
   ]);
+  const bank = bankNotice as { changed_at: string; changed_by: string | null } | null;
   const owner = me.role === "owner";
   const groups: { title: string; items: NavItem[] }[] = [
     { title: "Today", items: [
@@ -25,6 +28,7 @@ async function Shell({ children }: { children: React.ReactNode }) {
     { title: "Sales", items: [
       { href: "/admin/bookings", label: "Bookings" },
       { href: "/admin/payments", label: "Payments", badge: awaiting ?? 0 },
+      ...(owner ? [{ href: "/admin/payments/reconcile", label: "Reconciliation" }] : []),
       { href: "/admin/enquiries", label: "Private events", badge: newEnquiries ?? 0 },
       { href: "/admin/notifications", label: "Messages", badge: failed ?? 0 },
       ...(owner ? [{ href: "/admin/reports", label: "Reports" }] : []),
@@ -57,7 +61,14 @@ async function Shell({ children }: { children: React.ReactNode }) {
           </div>
         }
       />
-      <main className="min-w-0 flex-1 p-4 sm:p-6 lg:p-8 print:p-0">{children}</main>
+      <main className="min-w-0 flex-1 p-4 sm:p-6 lg:p-8 print:p-0">
+        {bank && (
+          <p role="alert" className="mb-6 rounded-xl bg-red px-4 py-3 text-sm font-semibold text-white print:hidden">
+            Security notice: the bank details customers pay into were changed {dateTime(bank.changed_at)}{bank.changed_by ? ` by ${bank.changed_by}` : ""}. If this wasn&apos;t expected, tell the owner immediately.
+          </p>
+        )}
+        {children}
+      </main>
     </div>
   );
 }

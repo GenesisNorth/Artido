@@ -549,3 +549,18 @@ Each milestone ends with something that can be demonstrated. Estimates assume on
 **Needs before launch**
 - Resend account, verified sending domain (DNS for artidostudio.com), `RESEND_API_KEY`, `EMAIL_FROM`, `CRON_SECRET` in Vercel; Vercel Pro (or an external scheduler) for 5-minute cron.
 - Client review of email wording (previews in the dashboard).
+
+### Manual payment safeguards (2026-12-17)
+
+Paystack is paused (account verification pending), so the manual bank-transfer flow was hardened instead (`…0800_payment_safeguards.sql`).
+
+**Done**
+- Approving needs the amount staff can see in the bank account. A mismatch is refused; only the owner can accept a different amount, with a note. The amount and approver are stored and shown.
+- Receipts are fingerprinted (SHA-256) and transfer references normalised; a receipt or reference reused on another booking is flagged in the queue and on the booking.
+- Refunds: cancelling a paid (or unverified) booking, or a late payment that finds the session full, records a refund owed. The owner records refunded (up to the amount owed) or not refunded (with a reason).
+- Owner reconciliation page (`/admin/payments/reconcile`): money in and out for any day, who approved or refunded, refunds still owed.
+- Bank detail changes email every owner plus the old and new team inbox (last 4 digits only) and show a 48-hour banner to all staff.
+- Overdue verifications (waiting 12+ hours, or the session within 24 hours) are flagged on the overview and queue, and the team is emailed once.
+- Staff can correct or remove a guest registration (reason required; logged in the booking history).
+- New functions are explicitly revoked from `anon`/`authenticated` (Supabase grants new functions to them by default).
+- Tests: 94 (plus the real-Postgres concurrency test). Browser QA as staff and owner.

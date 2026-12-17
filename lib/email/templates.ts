@@ -505,6 +505,40 @@ const T: Record<string, Def> = {
       ],
     };
   },
+  team_payment_overdue: ({ booking, site, template }) => {
+    const b = need(booking, template);
+    return {
+      subject: `Still waiting: verify ${b.reference} (${naira(b.total)})`,
+      preheader: `${b.organiser_name}'s receipt hasn't been checked yet.`,
+      blocks: [
+        h("A receipt is still waiting"),
+        callout(`${b.organiser_name}'s payment hasn't been checked yet and their session is close or the receipt has waited over 12 hours. Check the bank account for ${naira(b.total)} and approve or reject it.`, "alert"),
+        sessionRows(b),
+        button("Verify payment", `${site.url}/admin/payments`),
+      ],
+    };
+  },
+  team_bank_details_changed: ({ payload, site }) => {
+    const s = (k: string) => (typeof payload[k] === "string" && payload[k] ? String(payload[k]) : null);
+    const account = (bank: string | null, name: string | null, last4: string | null) =>
+      [bank, name, last4 ? `ending ${last4}` : null].filter(Boolean).join(" · ") || "Not set";
+    const at = s("changed_at");
+    return {
+      subject: "Security alert: the bank details on the website were changed",
+      preheader: `Changed by ${s("changed_by") ?? "someone"}. Customers will now be told to pay the new account.`,
+      blocks: [
+        h("Bank details changed"),
+        callout("Customers are now told to pay into the new account below. If you didn't expect this change, sign in and change it back straight away, then change the owner password.", "alert"),
+        rows([
+          ["Changed by", s("changed_by")],
+          ["When", at ? dateTime(at) : null],
+          ["Before", account(s("old_bank"), s("old_account_name"), s("old_last4"))],
+          ["Now", account(s("new_bank"), s("new_account_name"), s("new_last4"))],
+        ]),
+        button("Check the settings", `${site.url}/admin/settings`),
+      ],
+    };
+  },
   team_new_enquiry: ({ enquiry, site, template }) => {
     const e = needE(enquiry, template);
     return {

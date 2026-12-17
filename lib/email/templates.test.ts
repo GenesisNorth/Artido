@@ -10,7 +10,7 @@ describe("email templates", () => {
       "booking_received", "payment_under_review", "payment_rejected", "booking_confirmed", "booking_confirmed_resent",
       "booking_expired", "booking_cancelled", "booking_rescheduled", "guest_registered", "guest_booking_cancelled",
       "guest_booking_rescheduled", "enquiry_received", "quote_issued", "private_event_confirmed", "team_new_booking",
-      "team_payment_to_verify", "team_paid_late_conflict", "team_new_enquiry", "reminder_24h", "guest_reminder_24h", "registration_nudge",
+      "team_payment_to_verify", "team_payment_overdue", "team_bank_details_changed", "team_paid_late_conflict", "team_new_enquiry", "reminder_24h", "guest_reminder_24h", "registration_nudge",
     ];
     expect([...TEMPLATES].sort()).toEqual([...queued].sort());
   });

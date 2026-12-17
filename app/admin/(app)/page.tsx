@@ -11,6 +11,8 @@ type Overview = {
   today: string;
   sessions: { location_id: string; location_name: string; session_template_id: string; label: string; start_time: string; capacity: number | null; booked: number; registered: number; has_allergy: boolean }[];
   awaiting_verification: number;
+  verification_overdue: number;
+  refunds_owed: number | null;
   pending_payment: number;
   new_enquiries: number;
   revenue_month: number | null;
@@ -36,7 +38,7 @@ export default async function OverviewPage({ searchParams }: PageProps<"/admin">
         <p role="alert" className="mb-6 rounded-xl bg-amber-100 px-4 py-3 text-sm font-semibold text-amber-900">That page is for the owner account only.</p>
       )}
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <Stat label="Payments to verify" value={o.awaiting_verification} href="/admin/payments" tone={o.awaiting_verification > 0 ? "alert" : undefined} />
+        <Stat label={o.verification_overdue > 0 ? `Payments to verify (${o.verification_overdue} urgent)` : "Payments to verify"} value={o.awaiting_verification} href="/admin/payments" tone={o.awaiting_verification > 0 ? "alert" : undefined} />
         <Stat label="Holds waiting for payment" value={o.pending_payment} href="/admin/bookings?status=pending_payment" />
         <Stat label="New private-event enquiries" value={o.new_enquiries} href="/admin/enquiries?status=new" tone={o.new_enquiries > 0 ? "alert" : undefined} />
         {owner ? (
@@ -45,6 +47,16 @@ export default async function OverviewPage({ searchParams }: PageProps<"/admin">
           <Stat label="Sessions running today" value={o.sessions.length} href="/admin/sessions" />
         )}
       </div>
+      {o.verification_overdue > 0 && (
+        <p role="alert" className="mt-3 rounded-xl bg-red/5 px-4 py-3 text-sm font-semibold text-red-bright ring-1 ring-red/30">
+          {o.verification_overdue} {o.verification_overdue === 1 ? "payment has" : "payments have"} waited over 12 hours or {o.verification_overdue === 1 ? "its session is" : "their sessions are"} within 24 hours. <Link href="/admin/payments" className="underline">Verify now</Link>
+        </p>
+      )}
+      {owner && (o.refunds_owed ?? 0) > 0 && (
+        <p className="mt-3 rounded-xl bg-amber-100 px-4 py-3 text-sm font-semibold text-amber-900">
+          {o.refunds_owed} {o.refunds_owed === 1 ? "refund is" : "refunds are"} owed to customers. <Link href="/admin/payments/reconcile" className="underline">See refunds owed</Link>
+        </p>
+      )}
       {owner && o.outstanding != null && o.outstanding > 0 && (
         <p className="mt-3 text-sm text-ink-soft">Outstanding (holds, unverified payments and private-event balances): <strong>{naira(o.outstanding)}</strong></p>
       )}

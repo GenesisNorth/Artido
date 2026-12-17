@@ -1,7 +1,7 @@
 "use server";
 
 import { dispatchSoon } from "@/lib/email/dispatch";
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { serviceClient } from "@/lib/supabase/admin";
@@ -70,6 +70,7 @@ export async function submitProof(reference: string, _prev: ProofState, form: Fo
     p_booking: bookingId,
     p_transfer_reference: transferRef,
     p_receipt_path: path,
+    p_receipt_sha256: createHash("sha256").update(bytes!).digest("hex"),
   });
   if (error) {
     await sb.storage.from("receipts").remove([path]);

@@ -56,4 +56,9 @@ export const SAMPLE_PAYLOAD: Record<string, Record<string, unknown>> = {
   booking_cancelled: { reason: "Customer request" },
   guest_registered: { full_name: "Sample Guest" },
   guest_reminder_24h: { full_name: "Sample Guest" },
+  team_bank_details_changed: {
+    changed_by: "Sample Owner", changed_at: "2026-12-17T09:30:00Z",
+    old_bank: "Sample Bank", old_account_name: "Art I Do Ltd", old_last4: "1234",
+    new_bank: "Other Bank", new_account_name: "Art I Do Ltd", new_last4: "9876",
+  },
 };

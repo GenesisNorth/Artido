@@ -18,6 +18,10 @@ export function Sidebar({ groups, footer }: { groups: { title: string; items: Na
     setOpen(false);
   }
 
+  // Highlight only the most specific match (Payments vs Payments › Reconciliation).
+  const matches = (href: string) => (href === "/admin" ? pathname === "/admin" : pathname === href || pathname.startsWith(`${href}/`));
+  const activeHref = groups.flatMap((g) => g.items).map((i) => i.href).filter(matches).sort((a, b) => b.length - a.length)[0];
+
   const nav = (
     <nav aria-label="Dashboard" className="space-y-6">
       {groups.map((g) => (
@@ -25,7 +29,7 @@ export function Sidebar({ groups, footer }: { groups: { title: string; items: Na
           <p className="px-3 text-xs font-bold uppercase tracking-wider text-white/60">{g.title}</p>
           <ul className="mt-2 space-y-0.5">
             {g.items.map((item) => {
-              const active = item.href === "/admin" ? pathname === "/admin" : pathname.startsWith(item.href);
+              const active = item.href === activeHref;
               return (
                 <li key={item.href}>
                   <Link

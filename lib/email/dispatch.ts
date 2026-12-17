@@ -21,6 +21,7 @@ const VALID_WHILE: Record<string, string[]> = {
   payment_rejected: ["pending_payment"],
   payment_under_review: ["awaiting_verification"],
   team_payment_to_verify: ["awaiting_verification"],
+  team_payment_overdue: ["awaiting_verification"],
   booking_expired: ["expired"],
   reminder_24h: ["confirmed", "rescheduled"],
   guest_reminder_24h: ["confirmed", "rescheduled"],
