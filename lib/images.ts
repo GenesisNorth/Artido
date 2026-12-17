@@ -68,7 +68,7 @@ const IMG = {
   },
   dateNight: {
     src: dateNight,
-    alt: "A couple painting small figurines together at a candlelit table",
+    alt: "Two friends painting small figurines together at a candlelit table",
   },
   friendsLaughing: {
     src: friendsLaughingStudio,

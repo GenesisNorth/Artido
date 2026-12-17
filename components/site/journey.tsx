@@ -3,7 +3,7 @@ import { buttonClass } from "@/components/ui/button";
 
 const STEPS = [
   { title: "Choose your studio", body: "Pick the Art I Do studio you'd like to visit." },
-  { title: "Couple or group", body: "The Duo for two, or The Crew for 6 to 12. Tell us if anyone is under 18." },
+  { title: "Duo or Crew", body: "The Duo for two, or The Crew for 6 to 12. Tell us if anyone is under 18." },
   { title: "Pick a date and session", body: "See live availability and choose your two-hour session." },
   { title: "Book and pay by transfer", body: "Your name, email and allergies, then one bank transfer for the whole group." },
   { title: "Share your group code", body: "Each guest registers with their age range and allergies. No chasing." },

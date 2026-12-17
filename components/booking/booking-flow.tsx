@@ -16,7 +16,7 @@ type StepKey = "studio" | "experience" | "group" | "date" | "details";
 const STEP_LABEL: Record<StepKey, string> = {
   studio: "Studio",
   experience: "Experience",
-  group: "Couple or group",
+  group: "Duo or Crew",
   date: "Date and session",
   details: "Details and payment",
 };
@@ -214,7 +214,7 @@ function stepTitle(step: StepKey) {
   return {
     studio: "Choose your studio",
     experience: "Choose your experience",
-    group: "Couple or group?",
+    group: "Duo or Crew?",
     date: "Pick a date and session",
     details: "Your details and payment",
   }[step];

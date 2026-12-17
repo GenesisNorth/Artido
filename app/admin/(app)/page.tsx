@@ -22,10 +22,11 @@ type Overview = {
 export default async function OverviewPage({ searchParams }: PageProps<"/admin">) {
   const me = await requireStaff();
   const sb = await serverClient();
-  const [{ data, error }, { data: recent }, sp] = await Promise.all([
+  const [{ data, error }, { data: recent }, sp, { data: clashes }] = await Promise.all([
     sb.rpc("admin_overview"),
     sb.from("booking_list").select("id, reference, status, organiser_name, location_name, session_date, session_label, guests, total, created_at").order("created_at", { ascending: false }).limit(8),
     searchParams,
+    sb.rpc("bookings_on_closed_slots", { p_location: null }),
   ]);
   if (error || !data) return <p className="text-red-bright">Couldn&apos;t load the overview. Check the database connection.</p>;
   const o = data as Overview;
@@ -50,6 +51,12 @@ export default async function OverviewPage({ searchParams }: PageProps<"/admin">
       {o.verification_overdue > 0 && (
         <p role="alert" className="mt-3 rounded-xl bg-red/5 px-4 py-3 text-sm font-semibold text-red-bright ring-1 ring-red/30">
           {o.verification_overdue} {o.verification_overdue === 1 ? "payment has" : "payments have"} waited over 12 hours or {o.verification_overdue === 1 ? "its session is" : "their sessions are"} within 24 hours. <Link href="/admin/payments" className="underline">Verify now</Link>
+        </p>
+      )}
+      {(clashes ?? []).length > 0 && (
+        <p className="mt-3 rounded-xl bg-amber-100 px-4 py-3 text-sm font-semibold text-amber-900">
+          {(clashes as { location_id: string }[]).length} {(clashes ?? []).length === 1 ? "booking is" : "bookings are"} on a day or session that is now closed.{" "}
+          <Link href={`/admin/locations/${(clashes as { location_id: string }[])[0].location_id}`} className="underline">See opening days</Link>
         </p>
       )}
       {owner && (o.refunds_owed ?? 0) > 0 && (

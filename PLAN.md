@@ -564,3 +564,10 @@ Paystack is paused (account verification pending), so the manual bank-transfer f
 - Staff can correct or remove a guest registration (reason required; logged in the booking history).
 - New functions are explicitly revoked from `anon`/`authenticated` (Supabase grants new functions to them by default).
 - Tests: 94 (plus the real-Postgres concurrency test). Browser QA as staff and owner.
+
+### Opening days (2026-12-17)
+- Migration `20261217000900_opening_days.sql`. Per location: a weekly grid of which sessions run on which weekday (`location_weekly_closures`, default open), extra open days (`location_open_dates`), and dated closures that can now cover a range of days or every location at once (`add_closures`).
+- `slot_runs()` feeds `slot_blocked()`, so the public calendar, `create_booking` and `reschedule_booking` all respect it. A published What's On event, or an extra open day, opens a normally closed weekday. Dated closures always win.
+- Sessions that don't run are left out of `get_availability`, so the public calendar greys the whole day.
+- `bookings_on_closed_slots()` lists live bookings that land on newly closed times. They are shown on the location page and the overview; they stay booked until staff reschedule them.
+- Admin: Locations → (location) → Opening days.

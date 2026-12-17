@@ -70,14 +70,53 @@ export async function saveSessionCapacity(_p: ActionResult, f: FormData) {
   });
 }
 
-export async function addClosure(_p: ActionResult, f: FormData) {
-  if (!str(f, "date")) return { ok: false, message: "Choose a date to close." };
-  return adminAction({ success: "Closed. No new bookings can be made for that slot.", tags: [T.availability] }, async (sb, me) =>
-    sb.from("blocked_slots").insert({ location_id: str(f, "location"), blocked_date: str(f, "date"), session_template_id: opt(f, "session"), reason: opt(f, "reason"), created_by: me.userId }));
+/** Weekly opening: checkboxes named open_<weekday>_<session id>; anything unticked is closed. */
+export async function saveWeeklySchedule(_p: ActionResult, f: FormData) {
+  const location = str(f, "location");
+  const sessions = f.getAll("sessions").map(String);
+  const closed: { weekday: number; session: string }[] = [];
+  for (let weekday = 1; weekday <= 7; weekday++) {
+    for (const session of sessions) if (!f.has(`open_${weekday}_${session}`)) closed.push({ weekday, session });
+  }
+  if (closed.length === sessions.length * 7 && sessions.length > 0) {
+    return { ok: false, message: "That closes every day. To stop bookings at this location, set its status to Hidden or Coming soon instead." };
+  }
+  return adminAction({ success: "Weekly opening saved. Customers can only pick the days and sessions ticked here.", tags: [T.availability, T.locations] }, (sb) =>
+    sb.rpc("save_weekly_schedule", { p_location: location, p_closed: closed }));
 }
 
+/** Close a day or a run of days, at this location or all of them. */
+export async function addClosure(_p: ActionResult, f: FormData) {
+  const from = str(f, "date");
+  const to = str(f, "until") || from;
+  if (!from) return { ok: false, message: "Choose a date to close." };
+  if (to < from) return { ok: false, message: "The “until” date is before the first day." };
+  return adminAction({ success: "Closed. No new bookings can be made then.", tags: [T.availability] }, async (sb) => {
+    let locations = [str(f, "location")];
+    if (bool(f, "all_locations")) {
+      const { data, error } = await sb.from("locations").select("id");
+      if (error) return { error };
+      locations = (data ?? []).map((l) => l.id);
+    }
+    return sb.rpc("add_closures", { p_locations: locations, p_from: from, p_to: to, p_tmpl: opt(f, "session"), p_reason: opt(f, "reason") });
+  });
+}
+
+/** Reopen one closure row, or a grouped run of them (ids comma-separated). */
 export async function removeClosure(_p: ActionResult, f: FormData) {
-  return adminAction({ success: "Reopened.", tags: [T.availability] }, (sb) => sb.from("blocked_slots").delete().eq("id", str(f, "id")).is("enquiry_id", null));
+  const ids = str(f, "id").split(",").filter(Boolean);
+  return adminAction({ success: "Reopened.", tags: [T.availability] }, (sb) => sb.from("blocked_slots").delete().in("id", ids).is("enquiry_id", null));
+}
+
+/** Open on a date the weekly schedule normally closes (all sessions that day). */
+export async function addOpenDate(_p: ActionResult, f: FormData) {
+  if (!str(f, "date")) return { ok: false, message: "Choose the date to open." };
+  return adminAction({ success: "Extra open day added.", tags: [T.availability] }, (sb, me) =>
+    sb.from("location_open_dates").insert({ location_id: str(f, "location"), open_date: str(f, "date"), reason: opt(f, "reason"), created_by: me.userId }));
+}
+
+export async function removeOpenDate(_p: ActionResult, f: FormData) {
+  return adminAction({ success: "Extra open day removed.", tags: [T.availability] }, (sb) => sb.from("location_open_dates").delete().eq("id", str(f, "id")));
 }
 
 /* ---------------- Experiences (owner) ---------------- */
