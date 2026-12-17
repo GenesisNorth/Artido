@@ -62,6 +62,19 @@ CI runs all four on every push and pull request (`.github/workflows/ci.yml`).
    ```
 5. Add the keys to `.env.local` and to Vercel.
 
+## Email and reminders
+
+The database writes every customer and team message to `notifications` (the outbox). The app sends them through Resend:
+
+- **Right away:** after each booking, receipt, registration, enquiry or staff action, a background send runs once the response is out.
+- **Every 5 minutes:** `GET /api/cron/notifications` (scheduled in `vercel.json`, authorised with `Authorization: Bearer $CRON_SECRET`) releases expired holds, queues due reminders and sends anything still queued, including retries.
+- **Reminders:** organiser and registered guests the day before; organiser nudge when guests are missing in the 24 hours before registration closes. `queue_reminders()` is deduplicated, so running it often is safe; pg_cron also runs it hourly.
+- **Retries:** network errors, 429 and 5xx retry after 1, 5, 15 and 60 minutes, then fail. Failed messages can be retried from Dashboard → Messages.
+- **Out-of-date messages are skipped**, e.g. a "please pay" email for a booking that is already confirmed.
+- Without `RESEND_API_KEY` nothing is sent and messages stay queued. WhatsApp rows are marked skipped until the Business API is connected (Phase 2).
+
+Vercel's Hobby plan only runs cron jobs once a day. Use Pro, or call the route every 5 minutes from an external scheduler with the same header. Templates can be previewed at `/admin/notifications/preview`.
+
 ## Layout
 
 ```
@@ -74,6 +87,7 @@ components/admin/    dashboard UI kit, sidebar, form fields
 components/ui/       shared UI pieces
 lib/supabase/        public (cache-safe), server (staff session), admin (service role, server-only)
 lib/data/            cached reads, tagged for on-demand revalidation
+lib/email/           Resend client, templates (pure, tested), dispatcher
 lib/server/          booking access cookies, rate limits, admin action helper, session sheets
 supabase/            migrations, seed, CLI config
 tests/db/            database tests

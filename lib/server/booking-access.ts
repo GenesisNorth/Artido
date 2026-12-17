@@ -24,6 +24,21 @@ function sign(bookingId: string) {
   return createHmac("sha256", secret()).update(bookingId).digest("base64url");
 }
 
+/**
+ * Token for links in emails. Derived from the booking id with the server
+ * secret, so it can be rebuilt for every email (the token from booking
+ * creation is only stored as a hash). Distinct from the cookie value.
+ */
+export function emailLinkToken(bookingId: string) {
+  return createHmac("sha256", secret()).update(`email-link:${bookingId}`).digest("base64url");
+}
+
+export function verifyEmailLinkToken(bookingId: string, token: string) {
+  const expected = Buffer.from(emailLinkToken(bookingId));
+  const given = Buffer.from(token);
+  return expected.length === given.length && timingSafeEqual(expected, given);
+}
+
 export async function grantAccess(reference: string, bookingId: string) {
   (await cookies()).set(COOKIE_PREFIX + reference, sign(bookingId), {
     httpOnly: true,

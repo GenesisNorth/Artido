@@ -2,6 +2,7 @@ import Link from "next/link";
 import { CalendarDays, MapPin, Users } from "lucide-react";
 import { buttonClass } from "@/components/ui/button";
 import { Photo } from "@/components/ui/photo";
+import { eventPhoto } from "@/lib/images";
 import { dateLong, naira } from "@/lib/format";
 import type { EventItem, Experience, Location, SessionTemplate } from "@/lib/data/catalogue";
 
@@ -37,7 +38,7 @@ export function EventsList({
         const price = ev.price_per_person ?? exp?.price_per_person ?? null;
         return (
           <article key={ev.id} className="flex flex-col overflow-hidden rounded-[var(--radius-card)] bg-white text-ink">
-            <Photo src={ev.photos[0]} alt={ev.title} className="aspect-[16/10]" label={`${ev.title} photo`} />
+            <Photo {...eventPhoto(ev)} sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw" className="aspect-[16/10]" />
             <div className="flex flex-1 flex-col gap-3 p-6">
               <h3 className="font-display text-2xl font-extrabold uppercase leading-tight text-turquoise-ink">{ev.title}</h3>
               <ul className="space-y-1.5 text-sm text-ink-soft">

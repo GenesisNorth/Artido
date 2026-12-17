@@ -42,8 +42,8 @@ describe.skipIf(!url)("simultaneous bookings (real Postgres)", () => {
   });
 
   afterAll(async () => {
+    await sql`delete from notifications where booking_id in (select id from bookings where allergy_notes = ${marker})`;
     await sql`delete from bookings where allergy_notes = ${marker}`;
-    await sql`delete from notifications where booking_id is null and template like 'team_%' and created_at > now() - interval '5 minutes'`;
     await sql`update experiences set price_per_person = ${restorePrice} where slug = 'figurine-painting'`;
     await sql.end();
   });

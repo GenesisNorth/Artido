@@ -1,5 +1,6 @@
 "use server";
 
+import { dispatchSoon } from "@/lib/email/dispatch";
 import { z } from "zod";
 import { publicClient } from "@/lib/supabase/public";
 import { serviceClient } from "@/lib/supabase/admin";
@@ -88,5 +89,6 @@ export async function createBooking(input: unknown): Promise<CreateBookingResult
   }
   const result = data as { booking_id: string; reference: string };
   await grantAccess(result.reference, result.booking_id);
+  dispatchSoon();
   return { ok: true, reference: result.reference };
 }

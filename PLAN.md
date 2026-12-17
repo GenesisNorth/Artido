@@ -532,7 +532,20 @@ Each milestone ends with something that can be demonstrated. Estimates assume on
 - Browser QA on desktop and 390 px phone: booking → proof → admin approval → group code → guest registration; private enquiry → quote → deposit → confirm; FAQ edit shows on the public site immediately.
 
 **Not built yet**
-- Email sending: messages are written to `notifications` and stay "queued" until the Resend dispatcher and cron route are added (week 6).
-- Reminder emails (24 h before, registration nudges).
+- (Done 2026-12-17, see below.) Email sending and reminders.
 
 **Waiting on the client** (unchanged): accounts, logo, photos, prices, Romeo's House capacity, contact numbers, bank details, legal review of the draft policies.
+
+### Week 6 brought forward: email sender and reminders (2026-12-17)
+
+**Done**
+- Outbox migration (`…0600_notifications.sql`): safe claiming (`SKIP LOCKED`), retries with backoff (1/5/15/60 min, 5 attempts), staff retry, `queue_reminders()` (day-before reminder for organiser and registered guests; registration nudge in the 24 h before registration closes). pg_cron queues reminders hourly (`…0700`).
+- Resend sender over HTTPS with idempotency keys (no double sends); 21 templates (customer, guest, private events, team) with HTML and plain text; content loaded fresh at send time; out-of-date messages skipped.
+- Emails link to My Booking with a signed token, so organisers can open their booking from any device.
+- Sending happens straight after each action, plus `/api/cron/notifications` every 5 minutes (`vercel.json`) for reminders and retries.
+- Dashboard → Messages: log with status filters, errors, retry, "send queued now", template previews, test email (owner).
+- Tests: 76 (outbox, reminders, templates incl. escaping and "never invent details", sender error handling). End-to-end on local Supabase against a stand-in Resend server: booking, enquiry and staff emails, reminders, dedupe, outage and recovery.
+
+**Needs before launch**
+- Resend account, verified sending domain (DNS for artidostudio.com), `RESEND_API_KEY`, `EMAIL_FROM`, `CRON_SECRET` in Vercel; Vercel Pro (or an external scheduler) for 5-minute cron.
+- Client review of email wording (previews in the dashboard).

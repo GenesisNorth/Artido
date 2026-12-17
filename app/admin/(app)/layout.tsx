@@ -11,9 +11,10 @@ export const metadata: Metadata = { title: { default: "Dashboard", template: "%s
 async function Shell({ children }: { children: React.ReactNode }) {
   const me = await requireStaff();
   const sb = await serverClient();
-  const [{ count: awaiting }, { count: newEnquiries }] = await Promise.all([
+  const [{ count: awaiting }, { count: newEnquiries }, { count: failed }] = await Promise.all([
     sb.from("bookings").select("id", { count: "exact", head: true }).eq("status", "awaiting_verification"),
     sb.from("enquiries").select("id", { count: "exact", head: true }).eq("status", "new"),
+    sb.from("notifications").select("id", { count: "exact", head: true }).eq("status", "failed"),
   ]);
   const owner = me.role === "owner";
   const groups: { title: string; items: NavItem[] }[] = [
@@ -25,6 +26,7 @@ async function Shell({ children }: { children: React.ReactNode }) {
       { href: "/admin/bookings", label: "Bookings" },
       { href: "/admin/payments", label: "Payments", badge: awaiting ?? 0 },
       { href: "/admin/enquiries", label: "Private events", badge: newEnquiries ?? 0 },
+      { href: "/admin/notifications", label: "Messages", badge: failed ?? 0 },
       ...(owner ? [{ href: "/admin/reports", label: "Reports" }] : []),
     ] },
     { title: "Catalogue", items: [

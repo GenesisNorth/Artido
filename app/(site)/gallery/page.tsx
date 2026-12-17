@@ -10,7 +10,7 @@ export default async function GalleryPage() {
   const splatterOpen = experiences.some((e) => e.slug === "the-splatter-room" && e.status === "active");
   return (
     <>
-      <PageHero eyebrow="Gallery" title="Real sessions, real people" />
+      <PageHero eyebrow="Gallery" title={items.length > 0 ? "Real sessions, real people" : "A taste of the experience"} />
       <Section tone="white">
         <GalleryGrid items={items} showSplatter={splatterOpen} />
       </Section>

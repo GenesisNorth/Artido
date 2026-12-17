@@ -1,4 +1,5 @@
 import "server-only";
+import { dispatchSoon } from "@/lib/email/dispatch";
 import { refresh, updateTag } from "next/cache";
 import { serverClient } from "@/lib/supabase/server";
 import { toAppError } from "@/lib/server/db-errors";
@@ -36,6 +37,7 @@ export async function adminAction(
     return { ok: false, message: toAppError(e).message };
   }
   for (const t of opts.tags ?? []) updateTag(t);
+  dispatchSoon(); // staff actions often queue customer emails
   refresh();
   return { ok: true, message: opts.success };
 }

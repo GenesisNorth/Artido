@@ -1,5 +1,6 @@
 "use server";
 
+import { dispatchSoon } from "@/lib/email/dispatch";
 import { redirect } from "next/navigation";
 import { refresh } from "next/cache";
 import { z } from "zod";
@@ -57,6 +58,7 @@ export async function registerGuest(code: string, _prev: RegisterState, form: Fo
     return { status: "error", message: e.message, values: raw, fieldErrors: e.code === "ALREADY_REGISTERED" ? { email: e.message } : undefined };
   }
   const r = data as { registered: number; guests: number; after_deadline: boolean };
+  dispatchSoon();
   refresh(); // update the "x of y registered" count on the invite card
   return { status: "done", name: (p.data.nickname || p.data.full_name).split(" ")[0], registered: r.registered, guests: r.guests, afterDeadline: r.after_deadline };
 }

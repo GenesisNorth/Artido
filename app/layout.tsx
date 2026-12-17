@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, Inter } from "next/font/google";
 import { siteUrl } from "@/lib/env";
+import { OG_IMAGE } from "@/lib/images";
 import "./globals.css";
 
 const display = Bricolage_Grotesque({
@@ -26,6 +27,7 @@ export const metadata: Metadata = {
     siteName: "Art I Do",
     locale: "en_NG",
     type: "website",
+    images: [{ ...OG_IMAGE, alt: "Art I Do: make, play, create, repeat" }],
   },
 };
 

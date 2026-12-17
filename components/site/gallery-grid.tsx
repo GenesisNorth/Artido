@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import { cn } from "@/lib/cn";
-import { Photo } from "@/components/ui/photo";
+import { ILLUSTRATIVE_GALLERY } from "@/lib/images";
 import type { GalleryItem } from "@/lib/data/catalogue";
 
 const FILTERS = [
@@ -19,6 +20,10 @@ export function GalleryGrid({ items, showSplatter }: { items: GalleryItem[]; sho
   const [filter, setFilter] = useState("all");
   const filters = FILTERS.filter((f) => f.value !== "splatter" || showSplatter);
   const shown = filter === "all" ? items : items.filter((i) => i.category === filter);
+  // Until the first real photo is uploaded, show the bundled illustrative set.
+  const illustrative = ILLUSTRATIVE_GALLERY.filter(
+    (i) => (i.category !== "splatter" || showSplatter) && (filter === "all" || i.category === filter),
+  );
 
   return (
     <div className="space-y-8">
@@ -40,10 +45,25 @@ export function GalleryGrid({ items, showSplatter }: { items: GalleryItem[]; sho
       </div>
 
       {items.length === 0 ? (
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-          {Array.from({ length: 8 }, (_, i) => (
-            <Photo key={i} alt="Gallery photo coming soon" className={cn("rounded-2xl", i % 5 === 0 ? "aspect-[3/4]" : "aspect-square")} label="Real sessions coming soon" />
-          ))}
+        <div className="space-y-4">
+          {illustrative.length === 0 ? (
+            <p className="text-ink-soft">Nothing here yet. Check back soon.</p>
+          ) : (
+            <ul className="columns-2 gap-3 md:columns-3 lg:columns-4 [&>li]:mb-3">
+              {illustrative.map((img) => (
+                <li key={img.src.src} className="break-inside-avoid overflow-hidden rounded-2xl bg-cream-deep">
+                  <Image
+                    src={img.src}
+                    alt={img.alt}
+                    placeholder="blur"
+                    sizes="(min-width: 1024px) 25vw, (min-width: 768px) 33vw, 50vw"
+                    className="h-auto w-full"
+                  />
+                </li>
+              ))}
+            </ul>
+          )}
+          <p className="text-sm text-ink-soft">Illustrative images. Photos from our own sessions are coming soon.</p>
         </div>
       ) : shown.length === 0 ? (
         <p className="text-ink-soft">Nothing here yet. Check back soon.</p>

@@ -23,7 +23,7 @@ export default async function SettingsPage() {
   if (!s) return <p className="text-red-bright">Settings row missing. Run the seed.</p>;
   const count = (status: string, channel?: string) => (queue ?? []).filter((n) => n.status === status && (!channel || n.channel === channel)).length;
   const integrations = [
-    { name: "Email (Resend)", on: !!process.env.RESEND_API_KEY, note: `${count("queued", "email")} email(s) queued, ${count("sent", "email")} sent, ${count("failed", "email")} failed.` },
+    { name: "Email (Resend)", on: !!process.env.RESEND_API_KEY, note: `${count("queued", "email")} queued, ${count("sent", "email")} sent, ${count("failed", "email")} failed. Details and a test email under Messages.` },
     { name: "WhatsApp Business API", on: !!process.env.WHATSAPP_API_TOKEN && !!process.env.WHATSAPP_PHONE_NUMBER_ID, note: "Phase 2. Until then, customers use the WhatsApp links on the site." },
     { name: "Online card payments (Paystack)", on: !!process.env.PAYSTACK_SECRET_KEY, note: "Not used in Phase 1: bank transfer only." },
     { name: "Staff accounts (service key)", on: !!process.env.SUPABASE_SERVICE_ROLE_KEY, note: "Needed to add staff and for customer bookings." },

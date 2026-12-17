@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Clock, MapPin, ParkingCircle, Users, UtensilsCrossed } from "lucide-react";
 import { buttonClass } from "@/components/ui/button";
 import { Photo } from "@/components/ui/photo";
+import { locationPhotos } from "@/lib/images";
 import { Eyebrow, Heading, Section } from "@/components/ui/section";
 import {
   getBookableLocationIds,
@@ -61,9 +62,15 @@ export default async function LocationPage({ params }: PageProps<"/locations/[sl
             </div>
           </div>
           <div className="grid grid-cols-2 gap-2">
-            <Photo src={loc.photos[0]} alt={loc.name} priority className="col-span-2 aspect-[16/10] rounded-[var(--radius-card)]" label={`${loc.name} photo`} />
-            <Photo src={loc.photos[1]} alt="" className="aspect-square rounded-2xl" label=" " />
-            <Photo src={loc.photos[2]} alt="" className="aspect-square rounded-2xl" label=" " />
+            {locationPhotos(loc).map((photo, i) => (
+              <Photo
+                key={i}
+                {...photo}
+                priority={i === 0}
+                sizes={i === 0 ? "(min-width: 1024px) 45vw, 100vw" : "(min-width: 1024px) 22vw, 50vw"}
+                className={i === 0 ? "col-span-2 aspect-[16/10] rounded-[var(--radius-card)]" : "aspect-square rounded-2xl"}
+              />
+            ))}
           </div>
         </div>
       </section>

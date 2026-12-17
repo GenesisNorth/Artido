@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Clock, MapPin, Phone, Users, UtensilsCrossed } from "lucide-react";
 import { buttonClass } from "@/components/ui/button";
 import { Photo } from "@/components/ui/photo";
+import { locationPhotos } from "@/lib/images";
 import {
   getLocationMaxCapacity,
   type Experience,
@@ -32,15 +33,16 @@ export async function LocationCards({
         const soon = loc.status === "coming_soon";
         const bookable = bookableIds.includes(loc.id);
         const cap = capacities[i];
+        const [cover, second, third] = locationPhotos(loc);
         return (
           <article
             key={loc.id}
             className="flex flex-col overflow-hidden rounded-[var(--radius-card)] bg-white text-ink shadow-[6px_6px_0_var(--color-red)]"
           >
             <div className="grid grid-cols-3 gap-1">
-              <Photo src={loc.photos[0]} alt={`${loc.name}`} className="col-span-2 row-span-2 aspect-[4/3]" label={`${loc.name} photo`} />
-              <Photo src={loc.photos[1]} alt="" className="aspect-square" label=" " />
-              <Photo src={loc.photos[2]} alt="" className="aspect-square" label=" " />
+              <Photo {...cover} sizes="(min-width: 1024px) 33vw, 66vw" className="col-span-2 row-span-2 min-h-full" />
+              <Photo {...second} sizes="(min-width: 1024px) 16vw, 33vw" className="aspect-square" />
+              <Photo {...third} sizes="(min-width: 1024px) 16vw, 33vw" className="aspect-square" />
             </div>
             <div className="flex flex-1 flex-col gap-5 p-6">
               <div>

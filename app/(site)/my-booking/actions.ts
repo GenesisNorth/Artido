@@ -1,5 +1,6 @@
 "use server";
 
+import { dispatchSoon } from "@/lib/email/dispatch";
 import { randomUUID } from "node:crypto";
 import { redirect } from "next/navigation";
 import { z } from "zod";
@@ -74,5 +75,6 @@ export async function submitProof(reference: string, _prev: ProofState, form: Fo
     await sb.storage.from("receipts").remove([path]);
     return { error: toAppError(error).message };
   }
+  dispatchSoon();
   redirect(`/my-booking/${reference}`);
 }

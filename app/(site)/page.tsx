@@ -2,6 +2,7 @@ import Link from "next/link";
 import { buttonClass } from "@/components/ui/button";
 import { Eyebrow, Heading, Section } from "@/components/ui/section";
 import { Photo } from "@/components/ui/photo";
+import { MOOD } from "@/lib/images";
 import { ExperienceCards } from "@/components/site/experience-cards";
 import { IdentityCard } from "@/components/site/identity-card";
 import { Journey } from "@/components/site/journey";
@@ -49,10 +50,12 @@ export default async function HomePage() {
               <Link href="#experiences" className={buttonClass("outline-light", "lg")}>Explore our experiences</Link>
             </div>
           </div>
-          {/* TODO(client assets): hero photo or looping video of real guests creating, eating and socialising */}
+          {/* TODO(client assets): swap for a photo or looping video of real guests once sessions are shot */}
           <Photo
-            alt="Guests painting figurines, eating and laughing together"
-            label="Hero photo or video of real guests"
+            src={MOOD.hero.src}
+            alt={MOOD.hero.alt}
+            position={MOOD.hero.position}
+            sizes="(min-width: 1024px) 45vw, 100vw"
             priority
             className="aspect-[4/5] w-full rounded-[var(--radius-card)] border-4 border-white shadow-[8px_8px_0_var(--color-red)] sm:aspect-[4/3] lg:aspect-[4/5]"
           />
@@ -123,9 +126,15 @@ export default async function HomePage() {
 
       {/* 8. Private events teaser */}
       <section className="bg-turquoise-deep text-white">
-        <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-20 lg:grid-cols-2">
-          <Heading onBlue className="text-5xl sm:text-6xl">Your people. Your space. Your experience.</Heading>
+        <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-20 lg:grid-cols-2 lg:gap-16">
+          <Photo
+            src={MOOD.teamEvent.src}
+            alt={MOOD.teamEvent.alt}
+            sizes="(min-width: 1024px) 45vw, 100vw"
+            className="aspect-[3/2] rounded-[var(--radius-card)] border-4 border-white shadow-[8px_8px_0_var(--color-red)]"
+          />
           <div className="space-y-6">
+            <Heading onBlue className="text-5xl sm:text-6xl">Your people. Your space. Your experience.</Heading>
             <p className="text-lg">
               Team bonding, birthdays, bridal showers, brand activations and family celebrations. Tell us what
               you&apos;re planning and we&apos;ll put together a private Art I Do experience and a quotation.
@@ -138,7 +147,7 @@ export default async function HomePage() {
       {/* 9. Gallery */}
       <Section tone="white" id="gallery">
         <Eyebrow>Gallery</Eyebrow>
-        <Heading className="mt-3 mb-8">Real sessions, real people</Heading>
+        <Heading className="mt-3 mb-8">{gallery.length > 0 ? "Real sessions, real people" : "A taste of the experience"}</Heading>
         <GalleryGrid items={gallery.slice(0, 12)} showSplatter={splatterOpen} />
       </Section>
 

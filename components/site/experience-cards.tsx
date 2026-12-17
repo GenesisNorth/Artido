@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Check, Clock, Sparkles } from "lucide-react";
 import { buttonClass } from "@/components/ui/button";
 import { Photo } from "@/components/ui/photo";
+import { experiencePhoto } from "@/lib/images";
 import { naira } from "@/lib/format";
 import { experienceState, type Experience, type Location } from "@/lib/data/catalogue";
 
@@ -24,7 +25,7 @@ export function ExperienceCards({
         const where = state.locations.map((l) => l.name);
         return (
           <article key={exp.id} className="flex flex-col overflow-hidden rounded-[var(--radius-card)] bg-white shadow-[6px_6px_0_var(--color-turquoise)]">
-            <Photo src={exp.photos[0]} alt={exp.name} className="aspect-[4/3]" label={`${exp.name} photo`} />
+            <Photo {...experiencePhoto(exp)} sizes="(min-width: 1280px) 33vw, (min-width: 768px) 50vw, 100vw" className="aspect-[4/3]" />
             <div className="flex flex-1 flex-col gap-4 p-6">
               <div className="flex flex-wrap items-center gap-2">
                 {state.kind === "coming_soon" && (

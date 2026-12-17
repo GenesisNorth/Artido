@@ -1,5 +1,6 @@
 "use server";
 
+import { dispatchSoon } from "@/lib/email/dispatch";
 import { z } from "zod";
 import { serviceClient } from "@/lib/supabase/admin";
 import { allow } from "@/lib/server/rate-limit";
@@ -50,6 +51,7 @@ export async function submitEnquiry(_prev: EnquiryState, form: FormData): Promis
 
   const { error } = await serviceClient().rpc("create_enquiry", { p: parsed.data });
   if (error) return { status: "error", message: toAppError(error).message, values: raw };
+  dispatchSoon();
 
   const d = parsed.data;
   const summary = [

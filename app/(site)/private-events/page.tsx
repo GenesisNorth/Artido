@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Briefcase, Cake, Gem, Megaphone, PartyPopper, Sparkles, Users, GraduationCap, Heart, Camera } from "lucide-react";
 import { Eyebrow, Heading, Section } from "@/components/ui/section";
+import { Photo } from "@/components/ui/photo";
+import { MOOD } from "@/lib/images";
 import { getLocations } from "@/lib/data/catalogue";
 import { getPublicSettings } from "@/lib/data/site";
 import { EnquiryForm } from "./enquiry-form";
@@ -25,9 +27,9 @@ const OCCASIONS = [
 ];
 
 const IDEAS = [
-  { title: "Who's who", body: "The 30-minute icebreaker where coworkers drop their job titles and play mystery characters." },
-  { title: "Pass the figurine", body: "Paint for 15 minutes, then pass your piece to the left when the beat drops." },
-  { title: "Splatter Room stress relief", body: "Teams suit up and throw paint to a custom playlist.", soon: "At the Art I Do Studio, coming soon" },
+  { image: MOOD.whosWho, title: "Who's who", body: "The 30-minute icebreaker where coworkers drop their job titles and play mystery characters." },
+  { image: MOOD.passTheFigurine, title: "Pass the figurine", body: "Paint for 15 minutes, then pass your piece to the left when the beat drops." },
+  { image: MOOD.splatter, title: "Splatter Room stress relief", body: "Teams suit up and throw paint to a custom playlist.", soon: "At the Art I Do Studio, coming soon" },
 ];
 
 export default async function PrivateEventsPage() {
@@ -37,9 +39,10 @@ export default async function PrivateEventsPage() {
   return (
     <>
       <section className="bg-turquoise text-white">
-        <div className="mx-auto max-w-7xl px-4 pb-16 pt-12 sm:pb-20 sm:pt-16">
+        <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 pb-16 pt-12 sm:pb-20 sm:pt-16 lg:grid-cols-[1.15fr_1fr] lg:gap-14">
+          <div>
           <Eyebrow onBlue>Private events</Eyebrow>
-          <Heading as="h1" onBlue className="mt-3 max-w-5xl">Your people. Your space. Your experience.</Heading>
+          <Heading as="h1" onBlue className="mt-3">Your people. Your space. Your experience.</Heading>
           <p className="mt-6 max-w-2xl text-lg">
             Tell us what you&apos;re planning. We&apos;ll design the session, prepare a quotation and send payment
             instructions once you accept it. Private events are never sold at an automatic price.
@@ -47,6 +50,15 @@ export default async function PrivateEventsPage() {
           <a href="#enquire" className="mt-8 inline-flex h-14 items-center rounded-full bg-white px-8 font-display text-lg font-extrabold uppercase tracking-wide text-turquoise-ink shadow-[var(--shadow-pop-sm)]">
             Plan your private event
           </a>
+          </div>
+          <Photo
+            src={MOOD.privateHero.src}
+            alt={MOOD.privateHero.alt}
+            position={MOOD.privateHero.position}
+            sizes="(min-width: 1024px) 45vw, 100vw"
+            priority
+            className="aspect-[4/3] rounded-[var(--radius-card)] border-4 border-white shadow-[8px_8px_0_var(--color-red)]"
+          />
         </div>
       </section>
 
@@ -66,10 +78,19 @@ export default async function PrivateEventsPage() {
         <Heading onBlue className="mt-3 mb-10">Three ways to break the ice</Heading>
         <div className="grid gap-6 md:grid-cols-3">
           {IDEAS.map((idea) => (
-            <article key={idea.title} className="rounded-[var(--radius-card)] bg-white p-6 text-ink">
+            <article key={idea.title} className="overflow-hidden rounded-[var(--radius-card)] bg-white text-ink">
+              <Photo
+                src={idea.image.src}
+                alt={idea.image.alt}
+                position={idea.image.position}
+                sizes="(min-width: 768px) 33vw, 100vw"
+                className="aspect-[3/2]"
+              />
+              <div className="p-6">
               <h3 className="font-display text-2xl font-extrabold uppercase text-turquoise-ink">{idea.title}</h3>
               <p className="mt-3 text-ink-soft">{idea.body}</p>
               {idea.soon && <p className="mt-4 inline-block rounded-full bg-red px-3 py-1 text-xs font-bold uppercase text-white">{idea.soon}</p>}
+              </div>
             </article>
           ))}
         </div>
