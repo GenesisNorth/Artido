@@ -105,10 +105,17 @@ export type FaqItem = { id: string; category: string; question: string; answer_m
 
 async function read<T>(label: string, run: (sb: NonNullable<ReturnType<typeof publicClient>>) => PromiseLike<{ data: T | null; error: unknown }>, fallback: T): Promise<T> {
   const sb = publicClient();
-  if (!sb) return fallback;
+  if (!sb) {
+    // Not configured: don't keep the empty result for hours.
+    cacheLife("minutes");
+    return fallback;
+  }
   const { data, error } = await run(sb);
   if (error) {
     console.error(`[catalogue] ${label} failed`, error);
+    // Shortest lifetime wins, so a failed read is retried within a minute
+    // instead of hiding the catalogue for hours.
+    cacheLife("minutes");
     return fallback;
   }
   return (data ?? fallback) as T;

@@ -22,11 +22,15 @@ export async function getPublicSettings(): Promise<{ settings: PublicSettings; c
   cacheTag(TAGS.settings);
 
   const sb = publicClient();
-  if (!sb) return { settings: FALLBACK_SETTINGS, connected: false };
+  if (!sb) {
+    cacheLife("minutes");
+    return { settings: FALLBACK_SETTINGS, connected: false };
+  }
 
   const { data, error } = await sb.rpc("get_public_settings");
   if (error || !data) {
     console.error("get_public_settings failed", error);
+    cacheLife("minutes");
     return { settings: FALLBACK_SETTINGS, connected: false };
   }
   return { settings: { ...FALLBACK_SETTINGS, ...(data as PublicSettings) }, connected: true };
@@ -38,7 +42,10 @@ export async function getFooterLocations(): Promise<FooterLocation[]> {
   cacheTag(TAGS.locations);
 
   const sb = publicClient();
-  if (!sb) return [];
+  if (!sb) {
+    cacheLife("minutes");
+    return [];
+  }
 
   const { data, error } = await sb
     .from("locations")
@@ -47,6 +54,7 @@ export async function getFooterLocations(): Promise<FooterLocation[]> {
     .order("sort_order");
   if (error) {
     console.error("locations query failed", error);
+    cacheLife("minutes");
     return [];
   }
   return data as FooterLocation[];
