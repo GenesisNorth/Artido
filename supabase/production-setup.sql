@@ -4125,6 +4125,12 @@ update public.experiences
    and inclusions[1] = 'The Art I Do Universe icebreaker and a character card'
    and inclusions[2] = 'Your splatter canvas to take home';
 
+-- >>> 20261219001400_studio_capacity.sql
+-- Figurine Painting at the Art I Do Studio takes 10 guests per session.
+-- The Splatter Room keeps its own room of 5.
+update public.locations set default_capacity = 10
+ where slug = 'art-i-do-studio' and default_capacity is null;
+
 -- >>> seed.sql
 -- =============================================================================
 -- ART I DO · Seed data
@@ -4304,7 +4310,7 @@ insert into public.locations (name, slug, tagline, address, area, status, defaul
    'active', 12, 2),
   ('Art I Do Studio', 'art-i-do-studio', 'Figurine Painting and the Splatter Room',
    '2 Dele Adedeji Street, Lekki Phase I, Lekki 106104, Lagos', 'Lekki Phase 1',
-   'active', null,  -- figurine places to be confirmed; the Splatter Room has its own room
+   'active', 10,  -- Figurine Painting; the Splatter Room has its own room of 5
    3);
 
 insert into public.location_experiences (location_id, experience_id, price_per_person, capacity)
@@ -4474,7 +4480,8 @@ insert into supabase_migrations.schema_migrations (version, name) values
   ('20261219001000', 'contact_messages'),
   ('20261219001100', 'venue_rooms_and_prices'),
   ('20261219001200', 'fast_bookable_check'),
-  ('20261219001300', 'brochure_copy')
+  ('20261219001300', 'brochure_copy'),
+  ('20261219001400', 'studio_capacity')
 on conflict (version) do nothing;
 
 commit;

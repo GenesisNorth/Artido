@@ -192,7 +192,7 @@ describe("create_booking rules", () => {
       expect(venue).toEqual({ cap: 15, used: 14 });
       expect((await one<{ n: number }>("select experience_max_capacity($1, $2) as n", [ids.studio, ids.splatter])).n).toBe(5);
     } finally {
-      await db.exec("update locations set default_capacity = null where id = '" + ids.studio + "'");
+      await db.exec("update locations set default_capacity = 10 where id = '" + ids.studio + "'");
     }
   });
 
