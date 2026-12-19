@@ -21,6 +21,19 @@ export function publicSupabaseEnv() {
     : null;
 }
 
+/**
+ * The site's public origin, e.g. "https://artidostudio.com". Forgiving about
+ * how it was typed into the host's settings: "artidostudio.com",
+ * "https://artidostudio.com/" and quoted values all work. Never throws, so a
+ * typo can't break the build.
+ */
 export function siteUrl() {
-  return process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+  const raw = (process.env.NEXT_PUBLIC_SITE_URL ?? "").trim().replace(/^["']|["']$/g, "");
+  if (!raw) return "http://localhost:3000";
+  const withScheme = /^https?:\/\//i.test(raw) ? raw : `https://${raw}`;
+  try {
+    return new URL(withScheme).origin;
+  } catch {
+    return "http://localhost:3000";
+  }
 }
