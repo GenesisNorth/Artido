@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import Link from "next/link";
+import { buttonClass } from "@/components/ui/button";
 import { Briefcase, Cake, Gem, Megaphone, PartyPopper, Sparkles, Users, GraduationCap, Heart, Camera } from "lucide-react";
 import { Eyebrow, Heading, Section } from "@/components/ui/section";
 import { Photo } from "@/components/ui/photo";
@@ -24,6 +26,13 @@ const OCCASIONS = [
   { icon: Heart, label: "Family celebrations" },
   { icon: GraduationCap, label: "University and student events" },
   { icon: Sparkles, label: "Custom creative events" },
+];
+
+const CORPORATE = ["Team bonding", "Staff appreciation", "Departmental outings", "Leadership retreats", "Company celebrations", "Networking gatherings"];
+
+const PARTNERS = [
+  "Restaurants and hospitality", "Corporate organisations", "Event planners",
+  "Lifestyle and entertainment brands", "Creatives and community groups", "Brand and experience partners",
 ];
 
 const IDEAS = [
@@ -93,6 +102,43 @@ export default async function PrivateEventsPage() {
               </div>
             </article>
           ))}
+        </div>
+      </Section>
+
+      <Section tone="cream" id="corporate">
+        <div className="grid gap-10 lg:grid-cols-2 lg:items-center">
+          <div>
+            <Eyebrow>Corporate and team experiences</Eyebrow>
+            <Heading className="mt-3">Bring your team together, differently.</Heading>
+            <p className="mt-5 text-lg text-ink-soft">
+              Forget the usual team-building routine. Creative sessions that build collaboration, communication and
+              connection outside the boardroom.
+            </p>
+          </div>
+          <ul className="flex flex-wrap gap-3">
+            {CORPORATE.map((c) => (
+              <li key={c} className="rounded-full bg-white px-5 py-3 font-semibold text-turquoise-ink ring-1 ring-turquoise/30">{c}</li>
+            ))}
+          </ul>
+        </div>
+      </Section>
+
+      <Section tone="white" id="partner">
+        <div className="grid gap-10 lg:grid-cols-2 lg:items-center">
+          <div>
+            <Eyebrow>Partnerships and collaborations</Eyebrow>
+            <Heading className="mt-3">Let&apos;s create something together.</Heading>
+            <p className="mt-5 text-lg text-ink-soft">
+              We love working with people, businesses and organisations who share our passion for creativity and
+              memorable experiences.
+            </p>
+            <Link href="/contact?topic=partnership" className={buttonClass("solid", "lg", "mt-8")}>Talk partnerships</Link>
+          </div>
+          <ul className="flex flex-wrap gap-3">
+            {PARTNERS.map((p) => (
+              <li key={p} className="rounded-full bg-turquoise-tint px-5 py-3 font-semibold text-turquoise-ink">{p}</li>
+            ))}
+          </ul>
         </div>
       </Section>
 

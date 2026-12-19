@@ -64,12 +64,14 @@ export default async function HomePage() {
 
       {/* 2. About */}
       <Section tone="cream" id="about" inner="max-w-5xl text-center">
-        <Eyebrow>About Art I Do</Eyebrow>
-        <Heading className="mx-auto mt-4 max-w-4xl">Come as you are. Leave with a creation and a memory.</Heading>
+        <Eyebrow>Create. Connect. Celebrate.</Eyebrow>
+        <Heading className="mx-auto mt-4 max-w-4xl">Creativity should be experienced, not just admired.</Heading>
         <p className="mx-auto mt-6 max-w-2xl text-lg text-ink-soft">
-          Art I Do makes creativity accessible, exciting and social: a space to step outside everyday routines,
-          connect with others and take a creation home. No experience needed. Just bring your people.
+          Pick up a paintbrush, try something new, get a little messy, laugh with friends and leave with something
+          you made yourself. You don&apos;t need to be an artist. We bring the materials, the atmosphere and the
+          guidance. You bring your imagination.
         </p>
+        <Link href="/about" className="mt-6 inline-block font-semibold text-turquoise-deep underline">More about Art I Do</Link>
       </Section>
 
       {/* 3. Who are you today? */}

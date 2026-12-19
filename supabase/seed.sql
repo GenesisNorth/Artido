@@ -131,16 +131,17 @@ insert into public.session_templates (label, start_time, duration_min, open_to_u
 insert into public.experiences (name, slug, short_desc, description, price_per_person, inclusions, status, sort_order) values
 (
   'Figurine Painting', 'figurine-painting',
-  'Pick a figurine, paint it your way and take it home.',
-  'Choose your figurine, grab a brush and make it yours. Two hours of colour, food, drinks and good company, starting with the Art I Do Universe icebreaker. No artistic experience needed.',
+  'Pick it. Paint it. Make it yours.',
+  'Choose a figurine and turn it into your own personalised masterpiece. Minimalist, maximalist or just experimenting, there are no rules. Your figurine. Your colours. Your imagination.',
   100000,  -- per guest; Sally's has its own price (location_experiences)
   array[
+    'Over 20 figurine designs to choose from',
+    'More than 100 colours to explore',
     'The Art I Do Universe icebreaker and a character card',
-    'Your figurine to paint and take home',
-    'Paints, colours, brushes and equipment',
-    'Aprons',
-    'Help from the Art I Do team',
+    'Paints, brushes, materials and aprons provided',
+    'Guidance from the Art I Do team throughout',
     'Food platters and drinks',
+    'Your finished piece to take home',
     'A two-hour session'
   ],
   'active', 1
@@ -152,12 +153,12 @@ insert into public.experiences (name, slug, short_desc, description, price_per_p
   60000,
   array[
     'The Art I Do Universe icebreaker and a character card',
-    'Your splatter canvas to take home',
-    'Paints and equipment',
     'Full protective gear',
+    'Paints and equipment',
+    'Your splatter canvas to take home',
     'Help from the Art I Do team',
     'Food platters and drinks',
-    'A two-hour session'
+    'A two-hour session, up to 5 guests'
   ],
   'active', 2
 );

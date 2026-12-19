@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { PageHero, Section } from "@/components/ui/section";
+import { Eyebrow, Heading, PageHero, Section } from "@/components/ui/section";
+import { YourVisit } from "@/components/site/your-visit";
 import { ExperienceCards } from "@/components/site/experience-cards";
 import { getBookableLocationIds, getExperiences, getLocations } from "@/lib/data/catalogue";
 
@@ -12,12 +13,17 @@ export default async function ExperiencesPage() {
   const [experiences, locations, bookableIds] = await Promise.all([getExperiences(), getLocations(), getBookableLocationIds()]);
   return (
     <>
-      <PageHero eyebrow="Our experiences" title="Create, connect, take it home">
+      <PageHero eyebrow="The Art I Do experience" title="Something for every mood and every occasion">
         Every standard session lasts two hours, opens with the 30-minute Art I Do Universe icebreaker and includes
         food platters and drinks.
       </PageHero>
       <Section tone="cream">
         <ExperienceCards experiences={experiences} locations={locations} bookableIds={bookableIds} />
+      </Section>
+      <Section tone="white" id="your-visit">
+        <Eyebrow>Your visit</Eyebrow>
+        <Heading className="mt-3 mb-10">What to expect when you arrive</Heading>
+        <YourVisit />
       </Section>
     </>
   );
