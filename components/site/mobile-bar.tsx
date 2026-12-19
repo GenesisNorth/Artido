@@ -17,7 +17,7 @@ export function MobileBar({ settings }: { settings: PublicSettings }) {
         <Link href={BOOK_HREF} className={buttonClass("light", "md", "flex-1")}>
           Let&apos;s do art
         </Link>
-        {settings.whatsapp ? (
+        {settings.whatsapp && (
           <a
             href={whatsappHref(settings.whatsapp, "Hi Art I Do! I'd like to know more.")}
             target="_blank"
@@ -27,14 +27,6 @@ export function MobileBar({ settings }: { settings: PublicSettings }) {
             <MessageCircle aria-hidden className="size-5" />
             <span>WhatsApp</span>
           </a>
-        ) : (
-          <span
-            className={buttonClass("outline-light", "md", "pointer-events-none px-4 text-xs opacity-70")}
-            title="WhatsApp number coming soon"
-          >
-            <MessageCircle aria-hidden className="size-5" />
-            <span>Soon</span>
-          </span>
         )}
       </div>
     </div>

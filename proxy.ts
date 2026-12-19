@@ -23,9 +23,11 @@ export async function proxy(request: NextRequest) {
     },
   });
 
-  const { data } = await supabase.auth.getUser();
+  // getClaims() refreshes an expired session and verifies the token locally
+  // when the project uses asymmetric signing keys (no Auth server round trip).
+  const { data } = await supabase.auth.getClaims();
   const isLogin = request.nextUrl.pathname.startsWith("/admin/login");
-  if (!data.user && !isLogin) {
+  if (!data?.claims?.sub && !isLogin) {
     const login = new URL("/admin/login", request.url);
     login.searchParams.set("next", request.nextUrl.pathname);
     return NextResponse.redirect(login);

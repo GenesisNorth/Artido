@@ -82,26 +82,25 @@ export function Footer({
         <div className="space-y-3">
           <h2 className={heading}>Talk to us</h2>
           <ul className="space-y-2">
-            <li>
-              {settings.phone ? (
+            {settings.phone && (
+              <li>
                 <a href={telHref(settings.phone)} className="hover:underline underline-offset-4">{settings.phone}</a>
-              ) : (
-                <span className="text-white/75">Phone: number coming soon</span>
-              )}
-            </li>
-            <li>
-              {settings.whatsapp ? (
+              </li>
+            )}
+            {settings.whatsapp && (
+              <li>
                 <a href={whatsappHref(settings.whatsapp)} target="_blank" rel="noopener" className="hover:underline underline-offset-4">
                   WhatsApp us
                 </a>
-              ) : (
-                <span className="text-white/75">WhatsApp: number coming soon</span>
-              )}
-            </li>
+              </li>
+            )}
             <li>
               <a href={`mailto:${settings.enquiries_email}`} className="break-all hover:underline underline-offset-4">
                 {settings.enquiries_email}
               </a>
+            </li>
+            <li>
+              <Link href="/contact" className="font-semibold hover:underline underline-offset-4">Send us a message</Link>
             </li>
           </ul>
         </div>

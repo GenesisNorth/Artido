@@ -85,8 +85,9 @@ describe("seed", () => {
     const { rows } = await db.query(
       "select phone, whatsapp, bank_account_name, bank_name, bank_account_number, hold_minutes from settings",
     );
+    // The phone/WhatsApp line was supplied by Art I Do; bank details have not been.
     expect(rows[0]).toEqual({
-      phone: null, whatsapp: null, bank_account_name: null,
+      phone: "+234 911 715 9677", whatsapp: "2349117159677", bank_account_name: null,
       bank_name: null, bank_account_number: null, hold_minutes: 30,
     });
   });
@@ -153,7 +154,7 @@ describe("row-level security", () => {
     let { rows } = await db.query("select price_per_person from experiences where slug = 'figurine-painting'");
     expect(rows[0]).toEqual({ price_per_person: null });
     ({ rows } = await db.query("select phone from settings"));
-    expect(rows[0]).toEqual({ phone: null });
+    expect(rows[0]).toEqual({ phone: "+234 911 715 9677" });
 
     await asRole(db, "authenticated", ownerId, (tx) =>
       tx.exec("update experiences set price_per_person = 25000 where slug = 'figurine-painting'"),

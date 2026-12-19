@@ -7,6 +7,7 @@
  * confirmed unless staff approved the payment.
  */
 import { dateLong, dateTime, naira } from "@/lib/format";
+import { topicLabel } from "@/lib/contact";
 
 export type SiteInfo = {
   url: string;
@@ -536,6 +537,41 @@ const T: Record<string, Def> = {
           ["Now", account(s("new_bank"), s("new_account_name"), s("new_last4"))],
         ]),
         button("Check the settings", `${site.url}/admin/settings`),
+      ],
+    };
+  },
+  contact_received: ({ payload, site }) => {
+    const name = typeof payload.name === "string" ? payload.name : "there";
+    return {
+      subject: "We've got your message",
+      preheader: "Thanks for getting in touch. We'll reply soon.",
+      blocks: [
+        h(`Thanks, ${first(name)}!`),
+        p("We've received your message and will get back to you as soon as we can, usually within one working day."),
+        rows([["About", topicLabel(payload.topic)]]),
+        p("Anything to add? Just reply to this email."),
+        ...(site.whatsapp ? [p("Need us sooner? Message us on WhatsApp.")] : []),
+      ],
+    };
+  },
+  team_contact_message: ({ payload, site }) => {
+    const s = (k: string) => (typeof payload[k] === "string" && payload[k] ? String(payload[k]) : null);
+    const name = s("name") ?? "Someone";
+    const message = s("message") ?? "";
+    return {
+      subject: `New message from ${name}: ${topicLabel(payload.topic)}`,
+      preheader: message.slice(0, 90),
+      blocks: [
+        h("New message from the website"),
+        rows([
+          ["From", name],
+          ["Email", s("email")],
+          ["Phone", s("phone")],
+          ["About", topicLabel(payload.topic)],
+          ["Booking", s("booking_reference")],
+        ]),
+        ...message.split(/\n{2,}/).map((para) => p(para.replace(/\n/g, " "))),
+        button("Open the inbox", `${site.url}/admin/inbox`),
       ],
     };
   },

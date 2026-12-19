@@ -33,7 +33,9 @@ export async function getPublicSettings(): Promise<{ settings: PublicSettings; c
     cacheLife("minutes");
     return { settings: FALLBACK_SETTINGS, connected: false };
   }
-  return { settings: { ...FALLBACK_SETTINGS, ...(data as PublicSettings) }, connected: true };
+  // Empty fields in the database fall back to the supplied defaults.
+  const saved = Object.fromEntries(Object.entries(data as PublicSettings).filter(([, v]) => v !== null && v !== ""));
+  return { settings: { ...FALLBACK_SETTINGS, ...saved } as PublicSettings, connected: true };
 }
 
 export async function getFooterLocations(): Promise<FooterLocation[]> {

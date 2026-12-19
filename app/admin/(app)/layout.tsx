@@ -12,17 +12,19 @@ export const metadata: Metadata = { title: { default: "Dashboard", template: "%s
 async function Shell({ children }: { children: React.ReactNode }) {
   const me = await requireStaff();
   const sb = await serverClient();
-  const [{ count: awaiting }, { count: newEnquiries }, { count: failed }, { data: bankNotice }] = await Promise.all([
+  const [{ count: awaiting }, { count: newEnquiries }, { count: failed }, { data: bankNotice }, { count: newMessages }] = await Promise.all([
     sb.from("bookings").select("id", { count: "exact", head: true }).eq("status", "awaiting_verification"),
     sb.from("enquiries").select("id", { count: "exact", head: true }).eq("status", "new"),
     sb.from("notifications").select("id", { count: "exact", head: true }).eq("status", "failed"),
     sb.rpc("bank_change_notice"),
+    sb.from("contact_messages").select("id", { count: "exact", head: true }).eq("status", "new"),
   ]);
   const bank = bankNotice as { changed_at: string; changed_by: string | null } | null;
   const owner = me.role === "owner";
   const groups: { title: string; items: NavItem[] }[] = [
     { title: "Today", items: [
       { href: "/admin", label: "Overview" },
+      { href: "/admin/inbox", label: "Inbox", badge: newMessages ?? 0 },
       { href: "/admin/sessions", label: "Session sheets" },
     ] },
     { title: "Sales", items: [

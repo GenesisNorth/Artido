@@ -1,17 +1,19 @@
 -- =============================================================================
 -- ART I DO · Seed data
 -- Values the client has not supplied are left NULL (prices, Romeo's House
--- capacity, phone, WhatsApp, bank details, add-on prices). The site shows
+-- capacity, bank details, add-on prices). The site shows
 -- clear placeholders and refuses bookings that depend on missing values.
 -- =============================================================================
 
 -- ---------------------------------------------------------------------------
 -- Settings
 -- ---------------------------------------------------------------------------
-insert into public.settings (id, enquiries_email, terms_md, cancellation_md, privacy_md)
+insert into public.settings (id, enquiries_email, phone, whatsapp, terms_md, cancellation_md, privacy_md)
 values (
   1,
   'enquiries@artidostudio.com',
+  '+234 911 715 9677',  -- studio line supplied by Art I Do (calls and WhatsApp)
+  '2349117159677',
 $md$
 # Booking Terms
 

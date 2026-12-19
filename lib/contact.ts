@@ -1,4 +1,7 @@
-/** Contact helpers. Never invent numbers: missing values stay null. */
+/**
+ * Contact helpers. Only numbers the business has supplied appear here;
+ * anything still unknown stays null and is hidden, never invented.
+ */
 
 export type PublicSettings = {
   enquiries_email: string;
@@ -14,11 +17,17 @@ export type PublicSettings = {
   bank_configured: boolean;
 };
 
-/** Used until the database is connected. Only the enquiries email is known. */
+/** Studio line supplied by Art I Do (calls and WhatsApp). */
+export const STUDIO_PHONE = "+234 911 715 9677";
+
+/**
+ * Defaults, used until the database is connected and for any contact field
+ * left empty in Admin → Settings (a value saved there always wins).
+ */
 export const FALLBACK_SETTINGS: PublicSettings = {
   enquiries_email: "enquiries@artidostudio.com",
-  phone: null,
-  whatsapp: null,
+  phone: STUDIO_PHONE,
+  whatsapp: STUDIO_PHONE,
   instagram_url: null,
   tiktok_url: null,
   facebook_url: null,
@@ -38,4 +47,19 @@ export function whatsappHref(number: string, text?: string) {
   const digits = number.replace(/\D/g, "");
   const query = text ? `?text=${encodeURIComponent(text)}` : "";
   return `https://wa.me/${digits}${query}`;
+}
+
+/** What a contact-form message is about. Keys match the database check. */
+export const CONTACT_TOPICS = [
+  { value: "general", label: "A general question" },
+  { value: "booking", label: "An existing booking" },
+  { value: "private_event", label: "A private event or big group" },
+  { value: "partnership", label: "Partnerships and press" },
+  { value: "other", label: "Something else" },
+] as const;
+
+export type ContactTopic = (typeof CONTACT_TOPICS)[number]["value"];
+
+export function topicLabel(value: unknown): string {
+  return CONTACT_TOPICS.find((t) => t.value === value)?.label ?? "A general question";
 }
