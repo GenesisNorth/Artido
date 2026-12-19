@@ -9,7 +9,8 @@ import { Eyebrow, Heading, Section } from "@/components/ui/section";
 import {
   getBookableLocationIds,
   getExperiences,
-  getLocationMaxCapacity,
+  getExperienceMaxCapacity,
+  venuePrice,
   getLocations,
   getSessionTemplates,
 } from "@/lib/data/catalogue";
@@ -35,8 +36,9 @@ export default async function LocationPage({ params }: PageProps<"/locations/[sl
   ]);
   const loc = locations.find((l) => l.slug === slug && l.status !== "inactive");
   if (!loc) notFound();
-  const cap = await getLocationMaxCapacity(loc.id);
   const offers = experiences.filter((e) => loc.experience_ids.includes(e.id) && e.status !== "inactive");
+  const caps = (await Promise.all(offers.map(async (e) => ({ name: e.name, cap: await getExperienceMaxCapacity(loc.id, e.id) }))))
+    .filter((c) => c.cap != null);
   const bookable = bookableIds.includes(loc.id);
   const soon = loc.status === "coming_soon";
   const hours = Object.entries(loc.hours ?? {});
@@ -84,8 +86,8 @@ export default async function LocationPage({ params }: PageProps<"/locations/[sl
               <div key={e.id} className="rounded-[var(--radius-card)] bg-white p-6">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <h3 className="font-display text-2xl font-extrabold uppercase text-turquoise-ink">{e.name}</h3>
-                  {e.status === "active" && e.price_per_person ? (
-                    <span className="font-display text-xl font-extrabold">{naira(e.price_per_person)} <span className="text-sm font-normal text-ink-soft">per person</span></span>
+                  {e.status === "active" && venuePrice(e, loc) ? (
+                    <span className="font-display text-xl font-extrabold">{naira(venuePrice(e, loc))} <span className="text-sm font-normal text-ink-soft">per person</span></span>
                   ) : (
                     <span className="rounded-full bg-red px-3 py-1 text-xs font-bold uppercase text-white">Coming soon</span>
                   )}
@@ -108,7 +110,7 @@ export default async function LocationPage({ params }: PageProps<"/locations/[sl
             <div className="rounded-[var(--radius-card)] bg-white p-6">
               <h2 className="font-display text-xl font-extrabold uppercase text-turquoise-ink">Good to know</h2>
               <ul className="mt-4 space-y-4 text-sm">
-                <li className="flex gap-3"><Users aria-hidden className="size-5 shrink-0 text-turquoise" /><span><strong>Guests per session:</strong> {cap ? `up to ${cap}` : "to be confirmed"}</span></li>
+                <li className="flex gap-3"><Users aria-hidden className="size-5 shrink-0 text-turquoise" /><span><strong>Guests per session:</strong> {caps.length === 0 ? "to be confirmed" : caps.length === 1 ? `up to ${caps[0].cap}` : caps.map((c) => `${c.name} up to ${c.cap}`).join(" · ")}</span></li>
                 {!soon && <li className="flex gap-3"><Clock aria-hidden className="size-5 shrink-0 text-turquoise" /><span><strong>Sessions:</strong><br />{sessions.map((s) => <span key={s.id} className="block">{s.label}{s.open_to_under_18 ? "" : " (18+)"}</span>)}</span></li>}
                 {hours.length > 0 && <li className="flex gap-3"><Clock aria-hidden className="size-5 shrink-0 text-turquoise" /><span><strong>Opening hours:</strong>{hours.map(([d, h]) => <span key={d} className="block">{d}: {h}</span>)}</span></li>}
                 <li className="flex gap-3"><ParkingCircle aria-hidden className="size-5 shrink-0 text-turquoise" /><span><strong>Parking:</strong> {loc.parking_info ?? "Varies by venue. Message us on WhatsApp and we'll tell you what to expect."}</span></li>

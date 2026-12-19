@@ -10,7 +10,7 @@ import { CheckboxPill, Field, FieldError, FormMessage, inputClass } from "@/comp
 import { ALLERGIES, DIETARY, addDays, dateLong, dateShort, naira } from "@/lib/format";
 import { createBooking, fetchAvailability, type Slot } from "@/app/(site)/book/actions";
 import { Calendar, dayStates } from "./calendar";
-import { EMPTY_STATE, pricePerGuest, type FlowCatalogue, type FlowState } from "./types";
+import { EMPTY_STATE, bookableHere, pricePerGuest, type FlowCatalogue, type FlowState } from "./types";
 
 type StepKey = "studio" | "experience" | "group" | "date" | "details";
 const STEP_LABEL: Record<StepKey, string> = {
@@ -37,7 +37,7 @@ export function BookingFlow({ catalogue }: { catalogue: FlowCatalogue }) {
 
   const location = catalogue.locations.find((l) => l.id === s.locationId) ?? null;
   const locExperiences = useMemo(
-    () => (location ? catalogue.experiences.filter((e) => location.experienceIds.includes(e.id) && e.price_per_person != null) : []),
+    () => bookableHere(catalogue.experiences, location),
     [location, catalogue.experiences],
   );
   const experience = catalogue.experiences.find((e) => e.id === s.experienceId) ?? null;
@@ -67,7 +67,8 @@ export function BookingFlow({ catalogue }: { catalogue: FlowCatalogue }) {
   const back = () => goTo(steps[Math.max(steps.indexOf(step) - 1, 0)]);
 
   // ---- pricing (display only; the server recomputes) ------------------------
-  const unit = event?.price_per_person ?? experience?.price_per_person ?? null;
+  const offer = location && experience ? location.offers[experience.id] ?? null : null;
+  const unit = event?.price_per_person ?? offer?.price ?? null;
   const ppg = unit != null && pkg ? pricePerGuest(unit, pkg.adjustment_percent) : unit;
   const guests = pkg ? (pkg.min_guests === pkg.max_guests ? pkg.min_guests : s.guests) : s.guests;
   const addonLines = catalogue.addons
@@ -113,7 +114,7 @@ export function BookingFlow({ catalogue }: { catalogue: FlowCatalogue }) {
                 selected={s.locationId}
                 onSelect={(id) => {
                   const loc = catalogue.locations.find((l) => l.id === id)!;
-                  const offers = catalogue.experiences.filter((e) => loc.experienceIds.includes(e.id) && e.price_per_person != null);
+                  const offers = bookableHere(catalogue.experiences, loc);
                   set({
                     locationId: id,
                     experienceId: offers.length === 1 ? offers[0].id : null,
@@ -131,13 +132,16 @@ export function BookingFlow({ catalogue }: { catalogue: FlowCatalogue }) {
                   <ChoiceCard key={e.id} selected={s.experienceId === e.id} onClick={() => { set({ experienceId: e.id }); next(); }}>
                     <span className="font-display text-2xl font-extrabold uppercase">{e.name}</span>
                     <span className="mt-2 block text-ink-soft">{e.short_desc}</span>
-                    <span className="mt-3 block font-bold">{naira(e.price_per_person)} per person</span>
+                    <span className="mt-3 block font-bold">{naira(location!.offers[e.id].price)} per person</span>
+                    {location!.offers[e.id].maxCapacity != null && (
+                      <span className="mt-1 flex items-center gap-1.5 text-sm text-ink-soft"><Users aria-hidden className="size-4" /> Up to {location!.offers[e.id].maxCapacity} guests per session</span>
+                    )}
                   </ChoiceCard>
                 ))}
               </div>
             )}
             {step === "group" && (
-              <GroupStep catalogue={catalogue} s={s} set={set} maxCapacity={location?.maxCapacity ?? null} ppgFor={(adj) => (unit != null ? pricePerGuest(unit, adj) : null)} onNext={next} locationSlug={location?.slug ?? ""} />
+              <GroupStep catalogue={catalogue} s={s} set={set} maxCapacity={offer?.maxCapacity ?? location?.maxCapacity ?? null} ppgFor={(adj) => (unit != null ? pricePerGuest(unit, adj) : null)} onNext={next} locationSlug={location?.slug ?? ""} />
             )}
             {step === "date" && location && (
               <DateStep catalogue={catalogue} s={s} set={set} locationId={location.id} guests={guests} onNext={next} />
@@ -183,14 +187,14 @@ function initialState(catalogue: FlowCatalogue, params: URLSearchParams): { stat
     const wantedExp = catalogue.experiences.find((e) => e.slug === expSlug);
     const loc =
       catalogue.locations.find((l) => l.bookable && (l.slug === locSlug || l.id === ev?.location_id)) ??
-      (wantedExp ? catalogue.locations.find((l) => l.bookable && l.experienceIds.includes(wantedExp.id)) : undefined);
+      (wantedExp ? catalogue.locations.find((l) => l.bookable && l.offers[wantedExp.id] != null) : undefined);
     const exp = wantedExp ?? catalogue.experiences.find((e) => e.id === ev?.experience_id);
     if (loc) {
-      const offers = catalogue.experiences.filter((e) => loc.experienceIds.includes(e.id) && e.price_per_person != null);
+      const offers = bookableHere(catalogue.experiences, loc);
       next = {
         ...next,
         locationId: loc.id,
-        experienceId: exp && loc.experienceIds.includes(exp.id) ? exp.id : offers.length === 1 ? offers[0].id : null,
+        experienceId: exp && loc.offers[exp.id] ? exp.id : offers.length === 1 ? offers[0].id : null,
         eventId: ev?.location_id === loc.id ? ev.id : null,
       };
       startAt = next.experienceId ? "group" : "experience";
@@ -205,7 +209,8 @@ function initialState(catalogue: FlowCatalogue, params: URLSearchParams): { stat
   }
   const loc = catalogue.locations.find((l) => l.id === next.locationId && l.bookable);
   if (!loc) next = { ...next, locationId: null, experienceId: null };
-  const multi = loc ? catalogue.experiences.filter((e) => loc.experienceIds.includes(e.id) && e.price_per_person != null).length > 1 : false;
+  if (loc && next.experienceId && !loc.offers[next.experienceId]) next = { ...next, experienceId: null };
+  const multi = bookableHere(catalogue.experiences, loc).length > 1;
   const order: StepKey[] = ["studio", ...(multi ? (["experience"] as const) : []), "group", "date", "details"];
   return { state: next, stepIndex: Math.max(0, order.indexOf(startAt)) };
 }
@@ -281,7 +286,7 @@ function StudioStep({ catalogue, selected, onSelect }: { catalogue: FlowCatalogu
           <span className="font-display text-2xl font-extrabold uppercase leading-tight">{l.name}</span>
           <span className="mt-1 block text-sm text-ink-soft">{l.address}</span>
           <span className="mt-4 block text-sm">
-            <strong>{catalogue.experiences.filter((e) => l.experienceIds.includes(e.id)).map((e) => e.name).join(", ")}</strong>
+            <strong>{bookableHere(catalogue.experiences, l).map((e) => e.name).join(", ")}</strong>
           </span>
           {l.maxCapacity && <span className="mt-1 flex items-center gap-1.5 text-sm text-ink-soft"><Users aria-hidden className="size-4" /> Up to {l.maxCapacity} guests per session</span>}
         </ChoiceCard>
@@ -348,14 +353,14 @@ function GroupStep({
               <span className="font-display text-3xl font-extrabold uppercase">{p.name}</span>
               <span className="mt-1 block text-ink-soft">{p.tagline}</span>
               <span className="mt-4 block font-bold">
-                {exact ? `Exactly ${p.min_guests} guests` : `${p.min_guests} to ${crewMax(p)} guests`}
+                {exact ? `Exactly ${p.min_guests} guests` : `${p.min_guests} to ${tooBig ? p.max_guests : crewMax(p)} guests`}
               </span>
               {ppg != null && (
                 <span className="mt-1 block text-sm text-ink-soft">
                   {naira(ppg)} per guest{p.adjustment_percent < 0 ? ` (${-p.adjustment_percent}% group saving)` : ""}
                 </span>
               )}
-              {tooBig && <span className="mt-2 block text-sm font-semibold text-red">This studio&apos;s sessions are too small for a Crew.</span>}
+              {tooBig && <span className="mt-2 block text-sm font-semibold text-red">Sessions here take up to {maxCapacity} guests, too few for a Crew. For a bigger group, send a private event enquiry.</span>}
             </ChoiceCard>
           );
         })}
@@ -454,10 +459,10 @@ function DateStep({
     const from = `${month}-01`;
     const to = new Date(Date.UTC(y, m, 0)).toISOString().slice(0, 10);
     startLoading(async () => {
-      const r = await fetchAvailability({ locationId, from, to, guests, hasUnder18: !!s.hasUnder18 });
+      const r = await fetchAvailability({ locationId, experienceId: s.experienceId, from, to, guests, hasUnder18: !!s.hasUnder18 });
       if (r.ok) { setSlots(r.slots); setError(null); } else setError(r.message);
     });
-  }, [month, locationId, guests, s.hasUnder18]);
+  }, [month, locationId, s.experienceId, guests, s.hasUnder18]);
 
   useEffect(() => { load(); }, [load]);
   useEffect(() => {

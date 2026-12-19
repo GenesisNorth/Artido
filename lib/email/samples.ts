@@ -13,7 +13,7 @@ export const SAMPLE_BOOKING: BookingInfo = {
   id: "00000000-0000-0000-0000-000000000001",
   reference: "AIDO-SAMPL",
   status: "confirmed",
-  location: { name: "Romeo's House", address: "7 Bishop Aboyade Cole St, Victoria Island, Lagos", map_url: "https://maps.google.com/?q=Romeo%27s+House+Lagos" },
+  location: { name: "Art I Do Studio", address: "2 Dele Adedeji Street, Lekki Phase I, Lekki 106104, Lagos", map_url: "https://maps.google.com/?q=2+Dele+Adedeji+Street+Lekki+Phase+1+Lagos" },
   experience: { name: "Figurine Painting" },
   package: { name: "The Crew" },
   event_title: null,

@@ -49,7 +49,21 @@ export type Location = {
   status: "active" | "coming_soon" | "inactive";
   default_capacity: number | null;
   experience_ids: string[];
+  /** What this venue offers: its own price (null = the experience's) and own room size (null = shared places). */
+  offers: { experience_id: string; price_per_person: number | null; capacity: number | null }[];
 };
+
+/** The price per guest for an experience at a venue, before group discounts. */
+export function venuePrice(exp: Pick<Experience, "id" | "price_per_person">, loc: Pick<Location, "offers"> | null | undefined): number | null {
+  return loc?.offers.find((o) => o.experience_id === exp.id)?.price_per_person ?? exp.price_per_person;
+}
+
+/** Lowest and highest venue price for an experience, across the given venues. */
+export function priceRange(exp: Pick<Experience, "id" | "price_per_person">, locations: Pick<Location, "offers" | "experience_ids">[]) {
+  const prices = locations.filter((l) => l.experience_ids.includes(exp.id)).map((l) => venuePrice(exp, l)).filter((p): p is number => p != null);
+  if (prices.length === 0) return exp.price_per_person != null ? { min: exp.price_per_person, max: exp.price_per_person } : null;
+  return { min: Math.min(...prices), max: Math.max(...prices) };
+}
 
 export type Package = {
   id: string;
@@ -137,11 +151,12 @@ export async function getLocations(): Promise<Location[]> {
   cacheTag(CATALOGUE_TAGS.locations);
   const rows = await read("locations", (sb) =>
     sb.from("locations")
-      .select("id, name, slug, tagline, address, area, map_url, phone, whatsapp, hours, food_info, parking_info, photos, status, default_capacity, location_experiences(experience_id)")
-      .order("sort_order"), [] as (Omit<Location, "experience_ids"> & { location_experiences: { experience_id: string }[] })[]);
+      .select("id, name, slug, tagline, address, area, map_url, phone, whatsapp, hours, food_info, parking_info, photos, status, default_capacity, location_experiences(experience_id, price_per_person, capacity)")
+      .order("sort_order"), [] as (Omit<Location, "experience_ids" | "offers"> & { location_experiences: Location["offers"] })[]);
   return rows.map(({ location_experiences, ...l }) => ({
     ...l,
     experience_ids: location_experiences.map((x) => x.experience_id),
+    offers: location_experiences,
   }));
 }
 
@@ -228,11 +243,19 @@ export async function getLocationMaxCapacity(locationId: string): Promise<number
   return read("max capacity", (sb) => sb.rpc("location_max_capacity", { p_location: locationId }), null as number | null);
 }
 
+/** Largest group one experience can take at a venue (its own room, or the venue's largest session). */
+export async function getExperienceMaxCapacity(locationId: string, experienceId: string): Promise<number | null> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag(CATALOGUE_TAGS.locations, CATALOGUE_TAGS.sessions);
+  return read("experience capacity", (sb) => sb.rpc("experience_max_capacity", { p_location: locationId, p_experience: experienceId }), null as number | null);
+}
+
 /** Experience card state, derived from data (never hardcoded). */
 export function experienceState(exp: Experience, locations: Location[], bookableIds: string[]) {
   const offeredAt = locations.filter((l) => l.experience_ids.includes(exp.id));
   const bookableAt = offeredAt.filter((l) => bookableIds.includes(l.id));
-  if (exp.status === "active" && exp.price_per_person != null && bookableAt.length > 0) {
+  if (exp.status === "active" && bookableAt.some((l) => venuePrice(exp, l) != null)) {
     return { kind: "bookable" as const, locations: bookableAt };
   }
   const soonAt = offeredAt.filter((l) => l.status === "coming_soon" || l.status === "active");

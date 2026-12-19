@@ -24,6 +24,7 @@ export type Slot = {
 
 const availabilitySchema = z.object({
   locationId: z.uuid(),
+  experienceId: z.uuid().nullable(),
   from: z.iso.date(),
   to: z.iso.date(),
   guests: z.number().int().min(1).max(50),
@@ -42,6 +43,7 @@ export async function fetchAvailability(input: z.infer<typeof availabilitySchema
     p_to: p.data.to,
     p_guests: p.data.guests,
     p_has_under_18: p.data.hasUnder18,
+    p_experience: p.data.experienceId,
   });
   if (error) return { ok: false, message: toAppError(error).message };
   return { ok: true, slots: data as Slot[] };

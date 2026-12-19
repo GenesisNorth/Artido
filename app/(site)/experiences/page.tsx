@@ -5,7 +5,7 @@ import { getBookableLocationIds, getExperiences, getLocations } from "@/lib/data
 
 export const metadata: Metadata = {
   title: "Experiences",
-  description: "Figurine Painting now, The Splatter Room coming soon. Two-hour sessions with food, drinks and the Art I Do Universe icebreaker.",
+  description: "Figurine Painting and the Splatter Room. Two-hour sessions with food, drinks and the Art I Do Universe icebreaker.",
 };
 
 export default async function ExperiencesPage() {

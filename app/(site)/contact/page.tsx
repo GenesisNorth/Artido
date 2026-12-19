@@ -13,7 +13,7 @@ import { ContactForm } from "./contact-form";
 
 export const metadata: Metadata = {
   title: "Contact",
-  description: "Call, WhatsApp, email or send Art I Do a message. Find our studios in Victoria Island and Ikoyi, Lagos.",
+  description: "Call, WhatsApp, email or send Art I Do a message. Find us in Ikoyi and Lekki Phase 1, Lagos.",
 };
 
 const QUICK_LINKS = [

@@ -36,7 +36,8 @@ beforeAll(async () => {
   await db.exec(`
     insert into auth.users (id, email) values ('${staffId}', 'staff@example.test');
     insert into staff (user_id, full_name, role) values ('${staffId}', 'Sade Staff', 'staff');
-    update experiences set price_per_person = 25000 where slug = 'figurine-painting';`);
+    update experiences set price_per_person = 25000 where slug = 'figurine-painting';
+    update location_experiences set price_per_person = null; -- tests price by the experience`);
   const r = await db.query<{ k: string; id: string }>(`
     select 'sallys' k, id from locations where slug = 'sallys-fine-wines-and-spirits' union all
     select 'figurine', id from experiences where slug = 'figurine-painting' union all

@@ -24,28 +24,29 @@ beforeAll(async () => {
 }, 60_000);
 
 describe("seed", () => {
-  it("has the launch locations, with the studio coming soon", async () => {
+  it("has Sally's and the Art I Do Studio open, and Romeo's House closed", async () => {
     const { rows } = await db.query<{ slug: string; status: string }>(
       "select slug, status from locations order by sort_order",
     );
     expect(rows).toEqual([
-      { slug: "romeos-house", status: "active" },
+      { slug: "romeos-house", status: "inactive" },
       { slug: "sallys-fine-wines-and-spirits", status: "active" },
-      { slug: "art-i-do-studio", status: "coming_soon" },
+      { slug: "art-i-do-studio", status: "active" },
     ]);
   });
 
-  it("offers only Figurine Painting at launch venues and only the Splatter Room at the studio", async () => {
-    const { rows } = await db.query<{ location: string; experience: string }>(`
-      select l.slug as location, e.slug as experience
+  it("offers Figurine Painting at every venue and the Splatter Room, in its own room of 5, at the studio", async () => {
+    const { rows } = await db.query<{ location: string; experience: string; price: number; room: number | null }>(`
+      select l.slug as location, e.slug as experience, venue_price(l.id, e.id) as price, le.capacity as room
       from location_experiences le
       join locations l on l.id = le.location_id
       join experiences e on e.id = le.experience_id
-      order by l.sort_order`);
+      order by l.sort_order, e.sort_order`);
     expect(rows).toEqual([
-      { location: "romeos-house", experience: "figurine-painting" },
-      { location: "sallys-fine-wines-and-spirits", experience: "figurine-painting" },
-      { location: "art-i-do-studio", experience: "the-splatter-room" },
+      { location: "romeos-house", experience: "figurine-painting", price: 100000, room: null },
+      { location: "sallys-fine-wines-and-spirits", experience: "figurine-painting", price: 80000, room: null },
+      { location: "art-i-do-studio", experience: "figurine-painting", price: 100000, room: null },
+      { location: "art-i-do-studio", experience: "the-splatter-room", price: 60000, room: 5 },
     ]);
   });
 
@@ -107,7 +108,7 @@ describe("row-level security", () => {
   it("lets the public read the catalogue but not inactive rows", async () => {
     await db.exec("insert into locations (name, slug, status) values ('Old Venue', 'old-venue', 'inactive')");
     const n = await asRole(db, "anon", null, (tx) => count("select 1 from locations", tx));
-    expect(n).toBe(3);
+    expect(n).toBe(2); // Sally's and the studio; Romeo's House and Old Venue are inactive
   });
 
   it("hides characters, bookings, guests, payments, enquiries and settings from the public", async () => {
@@ -152,7 +153,7 @@ describe("row-level security", () => {
       await tx.exec("update settings set phone = '000'");
     });
     let { rows } = await db.query("select price_per_person from experiences where slug = 'figurine-painting'");
-    expect(rows[0]).toEqual({ price_per_person: null });
+    expect(rows[0]).toEqual({ price_per_person: 100000 });
     ({ rows } = await db.query("select phone from settings"));
     expect(rows[0]).toEqual({ phone: "+234 911 715 9677" });
 
@@ -161,6 +162,17 @@ describe("row-level security", () => {
     );
     ({ rows } = await db.query("select price_per_person from experiences where slug = 'figurine-painting'"));
     expect(rows[0]).toEqual({ price_per_person: 25000 });
+  });
+
+  it("lets staff set a venue's room size but only the owner its price", async () => {
+    const venuePrice = "update location_experiences set price_per_person = 1 where price_per_person = 80000";
+    await expect(asRole(db, "authenticated", staffId, (tx) => tx.exec(venuePrice))).rejects.toThrow("OWNER_ONLY");
+    await asRole(db, "authenticated", staffId, (tx) =>
+      tx.exec("update location_experiences set capacity = 6 where capacity = 5"));
+    await asRole(db, "authenticated", ownerId, (tx) => tx.exec(venuePrice));
+    const { rows } = await db.query("select count(*)::int n from location_experiences where price_per_person = 1 or capacity = 6");
+    expect(rows[0]).toEqual({ n: 2 });
+    await db.exec("update location_experiences set price_per_person = 80000 where price_per_person = 1; update location_experiences set capacity = 5 where capacity = 6");
   });
 
   it("does not let staff change a booking status directly", async () => {

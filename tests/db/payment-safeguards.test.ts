@@ -52,6 +52,7 @@ beforeAll(async () => {
     insert into auth.users (id, email) values ('${ownerId}', 'owner@example.test'), ('${staffId}', 'staff@example.test');
     insert into staff (user_id, full_name, role) values ('${ownerId}', 'Olu Owner', 'owner'), ('${staffId}', 'Sade Staff', 'staff');
     update experiences set price_per_person = 25000 where slug = 'figurine-painting';
+    update location_experiences set price_per_person = null; -- tests price by the experience
     update packages set adjustment_percent = 0 where code = 'crew';`);
   const r = await db.query<{ k: string; id: string }>(`
     select 'sallys' k, id from locations where slug = 'sallys-fine-wines-and-spirits' union all

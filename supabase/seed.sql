@@ -8,10 +8,11 @@
 -- ---------------------------------------------------------------------------
 -- Settings
 -- ---------------------------------------------------------------------------
-insert into public.settings (id, enquiries_email, phone, whatsapp, terms_md, cancellation_md, privacy_md)
+insert into public.settings (id, enquiries_email, instagram_url, phone, whatsapp, terms_md, cancellation_md, privacy_md)
 values (
   1,
   'enquiries@artidostudio.com',
+  'https://www.instagram.com/forartido',
   '+234 911 715 9677',  -- studio line supplied by Art I Do (calls and WhatsApp)
   '2349117159677',
 $md$
@@ -132,7 +133,7 @@ insert into public.experiences (name, slug, short_desc, description, price_per_p
   'Figurine Painting', 'figurine-painting',
   'Pick a figurine, paint it your way and take it home.',
   'Choose your figurine, grab a brush and make it yours. Two hours of colour, food, drinks and good company, starting with the Art I Do Universe icebreaker. No artistic experience needed.',
-  null,  -- price to be set by the owner in admin
+  100000,  -- per guest; Sally's has its own price (location_experiences)
   array[
     'The Art I Do Universe icebreaker and a character card',
     'Your figurine to paint and take home',
@@ -146,9 +147,9 @@ insert into public.experiences (name, slug, short_desc, description, price_per_p
 ),
 (
   'The Splatter Room', 'the-splatter-room',
-  'Suit up, grab the paint and let it fly.',
-  'Full protective gear, a custom playlist and walls made for throwing paint. Coming soon to the Art I Do Studio.',
-  null,
+  'Let loose. Get messy. Have fun.',
+  'Sometimes creativity needs no rules at all. Suit up, experiment with colour and make art through movement, spontaneity and pure fun. Great for friends, couples, birthdays, group outings and anyone who needs a little creative release. Come ready to make a mess. We''ll take care of the rest. Up to 5 guests per session.',
+  60000,
   array[
     'The Art I Do Universe icebreaker and a character card',
     'Your splatter canvas to take home',
@@ -158,7 +159,7 @@ insert into public.experiences (name, slug, short_desc, description, price_per_p
     'Food platters and drinks',
     'A two-hour session'
   ],
-  'coming_soon', 2
+  'active', 2
 );
 
 -- ---------------------------------------------------------------------------
@@ -167,20 +168,23 @@ insert into public.experiences (name, slug, short_desc, description, price_per_p
 insert into public.locations (name, slug, tagline, address, area, status, default_capacity, sort_order) values
   ('Romeo''s House', 'romeos-house', null,
    '7 Bishop Aboyade Cole St, Victoria Island, Lagos 106104', 'Victoria Island',
-   'active', null,  -- capacity to be confirmed: set per session in admin
+   'inactive', null,  -- closed (December 2026); kept so past bookings keep their venue
    1),
   ('Sally''s Fine Wines and Spirits', 'sallys-fine-wines-and-spirits', null,
    '15 Glover Rd, Ikoyi, Lagos 106104', 'Ikoyi',
    'active', 12, 2),
-  ('Art I Do Studio', 'art-i-do-studio', 'Home of The Splatter Room',
-   null, null,  -- address to be announced
-   'coming_soon', null, 3);
+  ('Art I Do Studio', 'art-i-do-studio', 'Figurine Painting and the Splatter Room',
+   '2 Dele Adedeji Street, Lekki Phase I, Lekki 106104, Lagos', 'Lekki Phase 1',
+   'active', null,  -- figurine places to be confirmed; the Splatter Room has its own room
+   3);
 
-insert into public.location_experiences (location_id, experience_id)
-select l.id, e.id
+insert into public.location_experiences (location_id, experience_id, price_per_person, capacity)
+select l.id, e.id,
+  case when l.slug = 'sallys-fine-wines-and-spirits' then 80000 end,  -- Sally's price per guest
+  case when e.slug = 'the-splatter-room' then 5 end                   -- the Splatter Room's own room
 from public.locations l
 join public.experiences e on
-  (l.slug in ('romeos-house', 'sallys-fine-wines-and-spirits') and e.slug = 'figurine-painting')
+  (l.slug in ('romeos-house', 'sallys-fine-wines-and-spirits', 'art-i-do-studio') and e.slug = 'figurine-painting')
   or (l.slug = 'art-i-do-studio' and e.slug = 'the-splatter-room');
 
 -- ---------------------------------------------------------------------------
@@ -219,7 +223,7 @@ insert into public.faq_items (category, question, answer_md, sort_order) values
 ('experience', 'How does the icebreaker work?',
  'When you arrive, you pick a mystery number. After a short guessing game run by your host, you receive the character card that matches your number: a fictional name, a profession, a personality and one fun mission. You keep your new identity while you create. It''s included in every standard booking at no extra cost, and you never choose a character in advance.', 6),
 ('experience', 'What is the Splatter Room?',
- 'Suit up, grab the paint and let it fly. The Splatter Room is coming soon to the Art I Do Studio. Follow us for the opening date.', 7),
+ 'Yes. The Splatter Room is open at the Art I Do Studio in Lekki Phase 1, for up to 5 guests per session. Suit up, grab the paint and let it fly.', 7),
 -- Bookings
 ('bookings', 'Can I book for just two people?',
  'Yes. The Duo is for couples: exactly two guests.', 1),

@@ -29,7 +29,7 @@ const OCCASIONS = [
 const IDEAS = [
   { image: MOOD.whosWho, title: "Who's who", body: "The 30-minute icebreaker where coworkers drop their job titles and play mystery characters." },
   { image: MOOD.passTheFigurine, title: "Pass the figurine", body: "Paint for 15 minutes, then pass your piece to the left when the beat drops." },
-  { image: MOOD.splatter, title: "Splatter Room stress relief", body: "Teams suit up and throw paint to a custom playlist.", soon: "At the Art I Do Studio, coming soon" },
+  { image: MOOD.splatter, title: "Splatter Room stress relief", body: "Teams suit up and throw paint to a custom playlist.", soon: "At the Art I Do Studio, Lekki Phase 1" },
 ];
 
 export default async function PrivateEventsPage() {
@@ -89,7 +89,7 @@ export default async function PrivateEventsPage() {
               <div className="p-6">
               <h3 className="font-display text-2xl font-extrabold uppercase text-turquoise-ink">{idea.title}</h3>
               <p className="mt-3 text-ink-soft">{idea.body}</p>
-              {idea.soon && <p className="mt-4 inline-block rounded-full bg-red px-3 py-1 text-xs font-bold uppercase text-white">{idea.soon}</p>}
+              {idea.soon && <p className="mt-4 inline-block rounded-full bg-turquoise px-3 py-1 text-xs font-bold uppercase text-white">{idea.soon}</p>}
               </div>
             </article>
           ))}

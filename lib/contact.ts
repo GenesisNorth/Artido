@@ -28,7 +28,7 @@ export const FALLBACK_SETTINGS: PublicSettings = {
   enquiries_email: "enquiries@artidostudio.com",
   phone: STUDIO_PHONE,
   whatsapp: STUDIO_PHONE,
-  instagram_url: null,
+  instagram_url: "https://www.instagram.com/forartido",
   tiktok_url: null,
   facebook_url: null,
   x_url: null,

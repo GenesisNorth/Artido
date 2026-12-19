@@ -20,8 +20,8 @@ export default async function LocationEdit({ params }: PageProps<"/admin/locatio
   const sb = await serverClient();
   const today = lagosToday();
   const [{ data: l }, { data: exps }, { data: templates }, { data: caps }, { data: closures }, { data: weekly }, { data: openDates }, { data: clashes }] = await Promise.all([
-    isNew ? Promise.resolve({ data: null }) : sb.from("locations").select("*, location_experiences(experience_id)").eq("id", id).maybeSingle(),
-    sb.from("experiences").select("id, name").order("sort_order"),
+    isNew ? Promise.resolve({ data: null }) : sb.from("locations").select("*, location_experiences(experience_id, price_per_person, capacity)").eq("id", id).maybeSingle(),
+    sb.from("experiences").select("id, name, price_per_person").order("sort_order"),
     sb.from("session_templates").select("id, label, active").order("start_time"),
     isNew ? Promise.resolve({ data: [] }) : sb.from("session_capacity").select("session_template_id, capacity").eq("location_id", id),
     isNew ? Promise.resolve({ data: [] }) : sb.from("blocked_slots").select("id, blocked_date, session_template_id, reason, enquiry_id").eq("location_id", id).gte("blocked_date", today).order("blocked_date"),
@@ -30,7 +30,8 @@ export default async function LocationEdit({ params }: PageProps<"/admin/locatio
     isNew ? Promise.resolve({ data: [] }) : sb.rpc("bookings_on_closed_slots", { p_location: id }),
   ]);
   if (!isNew && !l) notFound();
-  const offered = new Set(((l?.location_experiences ?? []) as { experience_id: string }[]).map((x) => x.experience_id));
+  const offeredRows = (l?.location_experiences ?? []) as { experience_id: string; price_per_person: number | null; capacity: number | null }[];
+  const offered = new Map(offeredRows.map((x) => [x.experience_id, x]));
   const hours = Object.entries((l?.hours ?? {}) as Record<string, string>).map(([d, h]) => `${d}: ${h}`).join("\n");
 
   return (
@@ -44,11 +45,11 @@ export default async function LocationEdit({ params }: PageProps<"/admin/locatio
             <TextField name="slug" label="Web address" defaultValue={l?.slug} hint="Used in /locations/… Leave blank to generate." pattern="[a-z0-9]+(-[a-z0-9]+)*" />
             <TextField name="tagline" label="Tagline" defaultValue={l?.tagline ?? ""} className="sm:col-span-2" />
             <TextField name="address" label="Address" defaultValue={l?.address ?? ""} hint="Blank shows “To be announced”." />
-            <TextField name="area" label="Area" defaultValue={l?.area ?? ""} placeholder="e.g. Victoria Island" />
+            <TextField name="area" label="Area" defaultValue={l?.area ?? ""} placeholder="e.g. Lekki Phase 1" />
             <TextField name="map_url" label="Google Maps link" type="url" defaultValue={l?.map_url ?? ""} />
             <TextField name="phone" label="Venue phone" defaultValue={l?.phone ?? ""} hint="Only if the venue wants it public." />
             <TextField name="whatsapp" label="Venue WhatsApp (digits, 234…)" defaultValue={l?.whatsapp ?? ""} />
-            <TextField name="default_capacity" label="Guests per session" inputMode="numeric" defaultValue={l?.default_capacity ?? ""} hint="Blank = to be confirmed (not bookable)." />
+            <TextField name="default_capacity" label="Guests per session" inputMode="numeric" defaultValue={l?.default_capacity ?? ""} hint="Shared places. Blank = to be confirmed (not bookable, except experiences with their own room)." />
             <SelectField name="status" label="Status" options={STATUS_OPTIONS} defaultValue={l?.status ?? "inactive"} />
             <TextField name="sort_order" label="Order" type="number" defaultValue={l?.sort_order ?? 0} />
             <AreaField name="food_info" label="Food and drinks" defaultValue={l?.food_info ?? ""} />
@@ -56,9 +57,25 @@ export default async function LocationEdit({ params }: PageProps<"/admin/locatio
             <AreaField name="hours" label="Opening hours (one per line, “Day: hours”)" defaultValue={hours} className="sm:col-span-2" />
             <fieldset className="sm:col-span-2">
               <legend className="mb-1 text-xs font-bold uppercase tracking-wide text-ink-soft">Experiences offered here</legend>
-              <div className="flex flex-wrap gap-4">
-                {(exps ?? []).map((e) => <label key={e.id} className="flex items-center gap-2 text-sm"><input type="checkbox" name="experiences" value={e.id} defaultChecked={offered.has(e.id)} /> {e.name}</label>)}
+              <div className="divide-y divide-stone-100 rounded-2xl border border-stone-200">
+                {(exps ?? []).map((e) => {
+                  const o = offered.get(e.id);
+                  return (
+                    <div key={e.id} className="grid items-end gap-3 p-3 sm:grid-cols-[1fr_10rem_10rem]">
+                      <label className="flex items-center gap-2 self-center text-sm font-semibold"><input type="checkbox" name="experiences" value={e.id} defaultChecked={!!o} /> {e.name}</label>
+                      <div>
+                        <Label htmlFor={`price-${e.id}`}>Price here (₦)</Label>
+                        <input id={`price-${e.id}`} name={`price_${e.id}`} inputMode="numeric" defaultValue={o?.price_per_person ?? ""} placeholder={e.price_per_person ? String(e.price_per_person) : "Not set"} className={adminInput} />
+                      </div>
+                      <div>
+                        <Label htmlFor={`room-${e.id}`}>Own room (guests)</Label>
+                        <input id={`room-${e.id}`} name={`room_${e.id}`} inputMode="numeric" defaultValue={o?.capacity ?? ""} placeholder="Shared" className={adminInput} />
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
+              <p className="mt-2 text-xs text-ink-soft">Price here: blank uses the experience&apos;s price; only the owner can change it. Own room: set it when the experience has its own room and places (e.g. the Splatter Room); blank shares the guests per session above.</p>
             </fieldset>
             <PhotosField photos={l?.photos} className="sm:col-span-2" />
             <div className="sm:col-span-2"><SubmitButton>{isNew ? "Create location" : "Save location"}</SubmitButton></div>

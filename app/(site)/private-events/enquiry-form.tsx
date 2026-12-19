@@ -14,7 +14,7 @@ const EVENT_TYPES = [
   "Corporate team bonding", "Birthday", "Bridal shower or hen party", "Private party", "Networking event",
   "Brand activation", "Influencer event", "Family celebration", "University or student event", "Something else",
 ];
-const ACTIVITIES = ["Figurine Painting", "Art I Do Universe icebreaker", "Pass the figurine", "Splatter Room (coming soon)", "Custom creative activity"];
+const ACTIVITIES = ["Figurine Painting", "Art I Do Universe icebreaker", "Pass the figurine", "Splatter Room (up to 5 guests)", "Custom creative activity"];
 const BUDGETS = ["Under ₦250,000", "₦250,000 – ₦500,000", "₦500,000 – ₦1,000,000", "₦1,000,000 – ₦2,500,000", "Over ₦2,500,000", "Not sure yet"];
 const TIMES = ["Morning", "Afternoon", "Evening", "Flexible"];
 

@@ -27,8 +27,8 @@ export default function AboutPage() {
               routines, connect with others and take a creation home.
             </p>
             <p>
-              Guests paint figurines today at our partner venues in Victoria Island and Ikoyi, with food platters and
-              drinks on the table. The Splatter Room arrives with the Art I Do Studio.
+              Paint figurines at Sally&apos;s in Ikoyi or at the Art I Do Studio in Lekki Phase 1, where the Splatter
+              Room is now open too. Food platters and drinks are on the table.
             </p>
             <p className="font-display text-2xl font-extrabold uppercase text-turquoise-ink">
               Come as you are. Leave with a creation and a memory.

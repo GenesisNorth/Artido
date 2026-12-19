@@ -60,6 +60,7 @@ beforeAll(async () => {
     insert into auth.users (id) values ('${ownerId}'), ('${staffId}');
     insert into staff (user_id, full_name, role) values ('${ownerId}', 'Owner', 'owner'), ('${staffId}', 'Staff', 'staff');
     update experiences set price_per_person = 25000 where slug = 'figurine-painting';
+    update location_experiences set price_per_person = null; -- tests price by the experience
     update packages set adjustment_percent = -10 where code = 'crew';
     update addons set price = 15000, active = true where name like 'Celebration%';
     update addons set price = 3000, active = true where name like 'Gift box%';
@@ -89,8 +90,8 @@ beforeEach(async () => {
 describe("availability", () => {
   it("lists only studios with a bookable experience and open sessions", async () => {
     const { rows } = await db.query<{ id: string }>("select bookable_location_ids() as id");
-    // Romeo's House has no capacity yet; the studio is coming soon.
-    expect(rows.map((r) => r.id)).toEqual([ids.sallys]);
+    // Romeo's House has closed; the studio opens with the Splatter Room's own room.
+    expect(rows.map((r) => r.id).sort()).toEqual([ids.sallys, ids.studio].sort());
   });
 
   it("shows evening sessions as 18+ for groups with under-18s", async () => {
@@ -151,10 +152,48 @@ describe("create_booking rules", () => {
     expect(lines.rows).toHaveLength(2);
   });
 
-  it("only offers Splatter Room bookings once the studio is active", async () => {
-    await expect(
-      book({ location_id: ids.studio, experience_id: ids.splatter }),
-    ).rejects.toThrow("LOCATION_UNAVAILABLE");
+  it("won't book a closed venue", async () => {
+    await expect(book({ location_id: ids.romeos })).rejects.toThrow("LOCATION_UNAVAILABLE");
+  });
+
+  it("prices by venue: the venue's own price wins over the experience's", async () => {
+    await db.exec("update location_experiences set price_per_person = 30000 where location_id = '" + ids.sallys + "'");
+    try {
+      const b = await book({ package_id: ids.duo, guests: 2 });
+      expect(b.total).toBe(60000);
+      const s = await book({ location_id: ids.studio, experience_id: ids.splatter, package_id: ids.duo, guests: 2 });
+      expect(s.total).toBe(120000); // Splatter Room ₦60,000 × 2
+    } finally {
+      await db.exec("update location_experiences set price_per_person = null");
+    }
+  });
+
+  it("the Splatter Room has its own room of 5, apart from the studio's figurine places", async () => {
+    await db.exec("update locations set default_capacity = 10 where id = '" + ids.studio + "'");
+    try {
+      const splatter = { location_id: ids.studio, experience_id: ids.splatter, package_id: ids.duo, guests: 2 };
+      await book(splatter);
+      await book({ ...splatter, organiser_email: "b@example.test" });
+      await expect(book({ ...splatter, organiser_email: "c@example.test" })).rejects.toThrow("SLOT_FULL");
+      // A Crew of 6 can't fit the room at all.
+      const avail = await one<{ state: string; remaining: number }>(
+        "select state, remaining from get_availability($1, $2::date, $2::date, 6, false, $3) where session_template_id = $4",
+        [ids.studio, day, ids.splatter, ids.noon]);
+      expect(avail).toEqual({ state: "too_small", remaining: 1 });
+      // Figurine Painting at the studio still has all 10 places.
+      const fig = await one<{ remaining: number }>(
+        "select remaining from get_availability($1, $2::date, $2::date, 1, false, $3) where session_template_id = $4",
+        [ids.studio, day, ids.figurine, ids.noon]);
+      expect(fig.remaining).toBe(10);
+      await book({ location_id: ids.studio, guests: 10, organiser_email: "d@example.test" });
+      // The whole venue: 10 shared + 5 room, 14 booked.
+      const venue = await one<{ cap: number; used: number }>(
+        "select slot_capacity($1, $2::date, $3) as cap, slot_used($1, $2::date, $3) as used", [ids.studio, day, ids.noon]);
+      expect(venue).toEqual({ cap: 15, used: 14 });
+      expect((await one<{ n: number }>("select experience_max_capacity($1, $2) as n", [ids.studio, ids.splatter])).n).toBe(5);
+    } finally {
+      await db.exec("update locations set default_capacity = null where id = '" + ids.studio + "'");
+    }
   });
 
   it("is not callable by the public directly", async () => {

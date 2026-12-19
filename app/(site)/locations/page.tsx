@@ -5,7 +5,7 @@ import { getBookableLocationIds, getExperiences, getLocations, getSessionTemplat
 
 export const metadata: Metadata = {
   title: "Locations",
-  description: "Art I Do studios in Victoria Island and Ikoyi, Lagos, with the Art I Do Studio coming soon.",
+  description: "Find Art I Do in Lagos: Sally's in Ikoyi and the Art I Do Studio in Lekki Phase 1, home of the Splatter Room.",
 };
 
 export default async function LocationsPage() {

@@ -39,7 +39,7 @@ function ExperienceForm({ e, owner }: { e?: Exp; owner: boolean }) {
         {e && <input type="hidden" name="id" value={e.id} />}
         <TextField name="name" label="Name" required defaultValue={e?.name} />
         <TextField name="slug" label="Web address" defaultValue={e?.slug} pattern="[a-z0-9]+(-[a-z0-9]+)*" />
-        <TextField name="price_per_person" label="Price per person (₦)" inputMode="numeric" defaultValue={e?.price_per_person ?? ""} hint="Blank = “Price coming soon” (not bookable)." />
+        <TextField name="price_per_person" label="Price per person (₦)" inputMode="numeric" defaultValue={e?.price_per_person ?? ""} hint="Blank = “Price coming soon” (not bookable). A venue can set its own price on its Location page." />
         <TextField name="duration_min" label="Duration (minutes)" type="number" defaultValue={e?.duration_min ?? 120} />
         <SelectField name="status" label="Status" options={STATUS_OPTIONS} defaultValue={e?.status ?? "inactive"} />
         <TextField name="sort_order" label="Order" type="number" defaultValue={e?.sort_order ?? 0} />

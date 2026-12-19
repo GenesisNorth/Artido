@@ -8,6 +8,8 @@ export type FlowLocation = {
   bookable: boolean;
   maxCapacity: number | null;
   experienceIds: string[];
+  /** Experiences bookable here, with this venue's price per guest and largest group. */
+  offers: Record<string, { price: number; maxCapacity: number | null }>;
 };
 
 export type FlowExperience = {
@@ -42,6 +44,11 @@ export type FlowEvent = {
   session_template_id: string;
   price_per_person: number | null;
 };
+
+/** The experiences a guest can book at a venue, in catalogue order. */
+export function bookableHere<E extends { id: string }>(experiences: E[], loc: Pick<FlowLocation, "offers"> | null | undefined): E[] {
+  return loc ? experiences.filter((e) => loc.offers[e.id] != null) : [];
+}
 
 export type FlowCatalogue = {
   locations: FlowLocation[];

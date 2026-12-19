@@ -4,7 +4,7 @@ import { buttonClass } from "@/components/ui/button";
 import { Photo } from "@/components/ui/photo";
 import { eventPhoto } from "@/lib/images";
 import { dateLong, naira } from "@/lib/format";
-import type { EventItem, Experience, Location, SessionTemplate } from "@/lib/data/catalogue";
+import { venuePrice, type EventItem, type Experience, type Location, type SessionTemplate } from "@/lib/data/catalogue";
 
 export function EventsList({
   events,
@@ -35,7 +35,7 @@ export function EventsList({
         const loc = locations.find((l) => l.id === ev.location_id);
         const exp = experiences.find((e) => e.id === ev.experience_id);
         const session = sessions.find((s) => s.id === ev.session_template_id);
-        const price = ev.price_per_person ?? exp?.price_per_person ?? null;
+        const price = ev.price_per_person ?? (exp ? venuePrice(exp, loc) : null);
         return (
           <article key={ev.id} className="flex flex-col overflow-hidden rounded-[var(--radius-card)] bg-white text-ink">
             <Photo {...eventPhoto(ev)} sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw" className="aspect-[16/10]" />

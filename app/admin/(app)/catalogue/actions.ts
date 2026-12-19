@@ -16,7 +16,18 @@ export async function saveLocation(_p: ActionResult, f: FormData) {
   if (!name) return { ok: false, message: "Give the location a name." };
   if (bad(capacity) || (capacity !== null && capacity < 1)) return { ok: false, message: "Capacity must be a whole number above 0, or blank for “to be confirmed”." };
   if (!STATUSES.includes(status)) return { ok: false, message: "Choose a status." };
-  if (status === "active" && capacity === null) return { ok: false, message: "Set a capacity before making a location bookable." };
+  const exps = f.getAll("experiences").map(String);
+  const offers: { experience_id: string; price_per_person: number | null; capacity: number | null }[] = [];
+  for (const experience_id of exps) {
+    const price = int(f, `price_${experience_id}`);
+    const room = int(f, `room_${experience_id}`);
+    if (bad(price) || (price !== null && price <= 0)) return { ok: false, message: "Prices must be whole Naira above 0, or blank to use the experience's price." };
+    if (bad(room) || (room !== null && room < 1)) return { ok: false, message: "An own room needs at least 1 guest, or leave it blank to share the location's places." };
+    offers.push({ experience_id, price_per_person: price, capacity: room });
+  }
+  if (status === "active" && capacity === null && !offers.some((o) => o.capacity !== null)) {
+    return { ok: false, message: "Set a capacity (or an own room) before making a location bookable." };
+  }
   const hours: Record<string, string> = {};
   for (const l of lines(f, "hours")) {
     const i = l.indexOf(":");
@@ -35,11 +46,10 @@ export async function saveLocation(_p: ActionResult, f: FormData) {
       ? await sb.from("locations").update(row).eq("id", id).select("id").single()
       : await sb.from("locations").insert(row).select("id").single();
     if (error) return { error };
-    const exps = f.getAll("experiences").map(String);
     const { error: e1 } = await sb.from("location_experiences").delete().eq("location_id", data.id).not("experience_id", "in", `(${exps.join(",") || "00000000-0000-0000-0000-000000000000"})`);
     if (e1) return { error: e1 };
     if (exps.length) {
-      const { error: e2 } = await sb.from("location_experiences").upsert(exps.map((experience_id) => ({ location_id: data.id, experience_id })), { ignoreDuplicates: true });
+      const { error: e2 } = await sb.from("location_experiences").upsert(offers.map((o) => ({ location_id: data.id, ...o })), { onConflict: "location_id,experience_id" });
       if (e2) return { error: e2 };
     }
   });

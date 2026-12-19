@@ -7,7 +7,9 @@ import {
   getBookableLocationIds,
   getEvents,
   getExperiences,
+  getExperienceMaxCapacity,
   getLocationMaxCapacity,
+  venuePrice,
   getLocations,
   getPackages,
 } from "@/lib/data/catalogue";
@@ -26,14 +28,26 @@ async function loadCatalogue(): Promise<FlowCatalogue> {
     getLocations(), getExperiences(), getPackages(), getAddons(), getEvents(), getBookableLocationIds(), getPublicSettings(),
   ]);
   const visible = locations.filter((l) => l.status === "active" || l.status === "coming_soon");
-  const caps = await Promise.all(visible.map((l) => getLocationMaxCapacity(l.id)));
+  const offered = experiences.filter((e) => e.status === "active");
+  const venues = await Promise.all(visible.map(async (l) => {
+    const offers: Record<string, { price: number; maxCapacity: number | null }> = {};
+    for (const e of offered.filter((e) => l.experience_ids.includes(e.id))) {
+      const price = venuePrice(e, l);
+      const maxCapacity = await getExperienceMaxCapacity(l.id, e.id);
+      // Bookable here only with a price and places.
+      if (price != null && maxCapacity != null) offers[e.id] = { price, maxCapacity };
+    }
+    const caps = Object.values(offers).map((o) => o.maxCapacity ?? 0);
+    return { offers, maxCapacity: caps.length ? Math.max(...caps) : await getLocationMaxCapacity(l.id) };
+  }));
   return {
     locations: visible.map((l, i) => ({
       id: l.id, slug: l.slug, name: l.name, area: l.area, address: l.address,
       status: l.status as "active" | "coming_soon",
-      bookable: bookableIds.includes(l.id),
-      maxCapacity: caps[i],
+      bookable: bookableIds.includes(l.id) && Object.keys(venues[i].offers).length > 0,
+      maxCapacity: venues[i].maxCapacity,
       experienceIds: l.experience_ids,
+      offers: venues[i].offers,
     })),
     experiences: experiences
       .filter((e) => e.status === "active" || e.status === "coming_soon")

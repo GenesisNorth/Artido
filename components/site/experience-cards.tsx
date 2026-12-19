@@ -4,7 +4,7 @@ import { buttonClass } from "@/components/ui/button";
 import { Photo } from "@/components/ui/photo";
 import { experiencePhoto } from "@/lib/images";
 import { naira } from "@/lib/format";
-import { experienceState, type Experience, type Location } from "@/lib/data/catalogue";
+import { experienceState, priceRange, type Experience, type Location } from "@/lib/data/catalogue";
 
 /** Experience cards, driven by which experiences each location offers. */
 export function ExperienceCards({
@@ -23,6 +23,7 @@ export function ExperienceCards({
       {visible.map((exp) => {
         const state = experienceState(exp, locations, bookableIds);
         const where = state.locations.map((l) => l.name);
+        const range = priceRange(exp, state.locations);
         return (
           <article key={exp.id} className="flex flex-col overflow-hidden rounded-[var(--radius-card)] bg-white shadow-[6px_6px_0_var(--color-turquoise)]">
             <Photo {...experiencePhoto(exp)} sizes="(min-width: 1280px) 33vw, (min-width: 768px) 50vw, 100vw" className="aspect-[4/3]" />
@@ -52,7 +53,7 @@ export function ExperienceCards({
                 {state.kind === "bookable" ? (
                   <>
                     <p className="text-sm text-ink-soft">
-                      <span className="block font-display text-2xl font-extrabold text-ink">{naira(exp.price_per_person)}</span>
+                      <span className="block font-display text-2xl font-extrabold text-ink">{range && range.min !== range.max && "From "}{naira(range?.min ?? exp.price_per_person)}</span>
                       per person · at {where.join(" and ")}
                     </p>
                     <Link href={`/book?experience=${exp.slug}`} className={buttonClass("solid", "md", "w-full")}>
