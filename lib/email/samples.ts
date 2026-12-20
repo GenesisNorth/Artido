@@ -3,7 +3,7 @@ import type { BookingInfo, EnquiryInfo, SiteInfo } from "./templates";
 
 export const SAMPLE_SITE: SiteInfo = {
   url: "https://artidostudio.com",
-  enquiriesEmail: "enquiries@artidostudio.com",
+  enquiriesEmail: "team@artidostudio.com",
   phone: null,
   whatsapp: null,
   instagram: null,

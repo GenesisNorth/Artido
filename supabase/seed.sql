@@ -11,7 +11,7 @@
 insert into public.settings (id, enquiries_email, instagram_url, phone, whatsapp, terms_md, cancellation_md, privacy_md)
 values (
   1,
-  'enquiries@artidostudio.com',
+  'team@artidostudio.com',
   'https://www.instagram.com/forartido',
   '+234 911 715 9677',  -- studio line supplied by Art I Do (calls and WhatsApp)
   '2349117159677',
@@ -52,7 +52,7 @@ These terms apply to every standard booking with Art I Do. By ticking the box at
 - Aprons are provided. Paint can occasionally find clothes and shoes, so dress for fun.
 
 ## Contact
-Questions about these terms: **enquiries@artidostudio.com**.
+Questions about these terms: **team@artidostudio.com**.
 $md$,
 $md$
 # Cancellation Policy
@@ -66,7 +66,7 @@ We prepare materials and fresh platters for every guest in every session, so our
 - You can **reschedule a confirmed booking with at least 48 hours' notice** before your session starts.
 - Rescheduling depends on availability at your chosen studio, date and session.
 - Requests made less than 48 hours before the session can't be rescheduled.
-- To reschedule, contact us with your booking reference at **enquiries@artidostudio.com** or on WhatsApp.
+- To reschedule, contact us with your booking reference at **team@artidostudio.com** or on WhatsApp.
 
 ## Unpaid bookings
 - Places are held for a short payment period. If payment isn't made in time, the reservation expires and the places are released. Nothing is owed.
@@ -109,7 +109,7 @@ Only the service providers we need to run the platform: our database and hosting
 - **Private event enquiries** that don't become bookings are deleted after 12 months.
 
 ## Your rights
-You can ask to see, correct or delete your personal data, or object to how we use it, by emailing **enquiries@artidostudio.com**. We'll respond within 30 days. You can also complain to the Nigeria Data Protection Commission.
+You can ask to see, correct or delete your personal data, or object to how we use it, by emailing **team@artidostudio.com**. We'll respond within 30 days. You can also complain to the Nigeria Data Protection Commission.
 
 ## Children
 We collect only an age range for guests under 18, provided by the organiser or the guest, so we can prepare a suitable session.

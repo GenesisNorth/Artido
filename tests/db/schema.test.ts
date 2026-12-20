@@ -131,7 +131,7 @@ describe("row-level security", () => {
       tx.query<{ s: Record<string, unknown> }>("select get_public_settings() as s"),
     );
     const s = rows[0].s;
-    expect(s.enquiries_email).toBe("enquiries@artidostudio.com");
+    expect(s.enquiries_email).toBe("team@artidostudio.com");
     expect(s.bank_configured).toBe(false);
     expect(Object.keys(s).some((k) => k.startsWith("bank_account"))).toBe(false);
   });

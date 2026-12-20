@@ -25,7 +25,7 @@ export const STUDIO_PHONE = "+234 911 715 9677";
  * left empty in Admin → Settings (a value saved there always wins).
  */
 export const FALLBACK_SETTINGS: PublicSettings = {
-  enquiries_email: "enquiries@artidostudio.com",
+  enquiries_email: "team@artidostudio.com",
   phone: STUDIO_PHONE,
   whatsapp: STUDIO_PHONE,
   instagram_url: "https://www.instagram.com/forartido",

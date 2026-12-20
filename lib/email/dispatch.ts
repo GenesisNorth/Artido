@@ -128,7 +128,7 @@ async function loadSite(sb: Sb): Promise<SiteInfo> {
   const { data } = await sb.from("settings").select("enquiries_email, phone, whatsapp, instagram_url").eq("id", 1).single();
   return {
     url: siteUrl().replace(/\/$/, ""),
-    enquiriesEmail: data?.enquiries_email ?? "enquiries@artidostudio.com",
+    enquiriesEmail: data?.enquiries_email ?? "team@artidostudio.com",
     phone: data?.phone ?? null,
     whatsapp: data?.whatsapp ?? null,
     instagram: data?.instagram_url ?? null,
