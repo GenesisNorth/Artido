@@ -15,7 +15,7 @@ export default async function LocationsPage() {
   return (
     <>
       <PageHero eyebrow="Locations" title="Find your studio">
-        Choose where you&apos;d like to create. Every studio runs the same two-hour Art I Do experience.
+        Choose where you&apos;d like to create. Every studio runs the same two-and-a-half-hour Art I Do experience.
       </PageHero>
       <Section tone="cream">
         <LocationCards locations={locations} experiences={experiences} sessions={sessions} bookableIds={bookableIds} />

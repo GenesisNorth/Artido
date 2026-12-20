@@ -21,18 +21,20 @@ $md$
 These terms apply to every standard booking with Art I Do. By ticking the box at checkout, you accept them on behalf of everyone in your booking.
 
 ## Your session
-- Every session lasts **two hours** and starts with the **30-minute Art I Do Universe icebreaker**.
+- Every session lasts **two and a half hours** and starts with the **30-minute Art I Do Universe icebreaker**.
 - Please arrive **at least 10 minutes before** your session starts.
-- Sessions **end on time at the two-hour mark**, even if guests arrive late.
+- Sessions **end on time at the two-and-a-half-hour mark**, even if guests arrive late.
 
 ## Booking types
-- **The Duo** is for couples: exactly **two guests**.
-- **The Crew** is for groups of **6 to 12 guests**.
+- **The Duo** is for exactly **two guests**.
+- **The Squad** is for exactly **four guests**, in the Splatter Room.
+- **The Crew** is for groups of **6 to 12 guests**, for Figurine Painting.
 - Groups larger than 12 and private events need an **approved quotation**. They can't be booked at an automatic price.
 
 ## Children
 - Children are welcome. The organiser must tell us if anyone in the group is under 18.
 - Under-18s can book **daytime sessions only**. Evening sessions are **18+**.
+- **Sally's** in Ikoyi is **18+ at every session**.
 
 ## Holding your places and payment
 - When you submit a booking, we hold your places for a short payment period (shown at checkout). Unpaid reservations expire and their places are released.
@@ -48,7 +50,7 @@ These terms apply to every standard booking with Art I Do. By ticking the box at
 - We prepare food in line with each venue's confirmed menu and can't promise options beyond it.
 
 ## Safety
-- Guests must follow studio safety instructions at all times, including in the Splatter Room once the Art I Do Studio opens.
+- Guests must follow studio safety instructions at all times, including in the Splatter Room.
 - Aprons are provided. Paint can occasionally find clothes and shoes, so dress for fun.
 
 ## Contact
@@ -72,7 +74,7 @@ We prepare materials and fresh platters for every guest in every session, so our
 - Places are held for a short payment period. If payment isn't made in time, the reservation expires and the places are released. Nothing is owed.
 
 ## Late arrival
-- Sessions end on time at the two-hour mark, even if guests arrive late. Late arrival isn't a cancellation and isn't refunded.
+- Sessions end on time at the two-and-a-half-hour mark, even if guests arrive late. Late arrival isn't a cancellation and isn't refunded.
 
 ## If we need to cancel
 - If Art I Do has to cancel a session, we'll contact you to reschedule at no cost or arrange a full refund of what you paid.
@@ -117,23 +119,24 @@ $md$
 );
 
 -- ---------------------------------------------------------------------------
--- Session templates (Lagos time). Daytime sessions open to under-18s.
+-- Session templates (Lagos time), 2.5 hours each. Daytime sessions open to under-18s.
 -- ---------------------------------------------------------------------------
 insert into public.session_templates (label, start_time, duration_min, open_to_under_18, sort_order) values
-  ('12:00 PM – 2:00 PM', '12:00', 120, true,  1),
-  ('3:00 PM – 5:00 PM',  '15:00', 120, true,  2),
-  ('7:00 PM – 9:00 PM',  '19:00', 120, false, 3),
-  ('9:00 PM – 11:00 PM', '21:00', 120, false, 4);
+  ('12:00 PM – 2:30 PM', '12:00', 150, true,  1),
+  ('3:00 PM – 5:30 PM',  '15:00', 150, true,  2),
+  ('6:00 PM – 8:30 PM',  '18:00', 150, false, 3),
+  ('9:00 PM – 11:30 PM', '21:00', 150, false, 4);
 
 -- ---------------------------------------------------------------------------
 -- Experiences
 -- ---------------------------------------------------------------------------
-insert into public.experiences (name, slug, short_desc, description, price_per_person, inclusions, status, sort_order) values
+insert into public.experiences (name, slug, short_desc, description, price_per_person, duration_min, inclusions, status, sort_order) values
 (
   'Figurine Painting', 'figurine-painting',
   'Pick it. Paint it. Make it yours.',
   'Choose a figurine and turn it into your own personalised masterpiece. Minimalist, maximalist or just experimenting, there are no rules. Your figurine. Your colours. Your imagination.',
   100000,  -- per guest; Sally's has its own price (location_experiences)
+  150,
   array[
     'Over 20 figurine designs to choose from',
     'More than 100 colours to explore',
@@ -142,15 +145,16 @@ insert into public.experiences (name, slug, short_desc, description, price_per_p
     'Guidance from the Art I Do team throughout',
     'Food platters and drinks',
     'Your finished piece to take home',
-    'A two-hour session'
+    'A two-and-a-half-hour session'
   ],
   'active', 1
 ),
 (
   'The Splatter Room', 'the-splatter-room',
   'Let loose. Get messy. Have fun.',
-  'Sometimes creativity needs no rules at all. Suit up, experiment with colour and make art through movement, spontaneity and pure fun. Great for friends, couples, birthdays, group outings and anyone who needs a little creative release. Come ready to make a mess. We''ll take care of the rest. Up to 5 guests per session.',
+  'Sometimes creativity needs no rules at all. Suit up, experiment with colour and make art through movement, spontaneity and pure fun. Great for friends, birthdays, group outings and anyone who needs a little creative release. Come ready to make a mess. We''ll take care of the rest. Book it for 2 or 4 guests.',
   60000,
+  150,
   array[
     'The Art I Do Universe icebreaker and a character card',
     'Full protective gear',
@@ -158,7 +162,7 @@ insert into public.experiences (name, slug, short_desc, description, price_per_p
     'Your splatter canvas to take home',
     'Help from the Art I Do team',
     'Food platters and drinks',
-    'A two-hour session, up to 5 guests'
+    'A two-and-a-half-hour session, for 2 or 4 guests'
   ],
   'active', 2
 );
@@ -166,17 +170,17 @@ insert into public.experiences (name, slug, short_desc, description, price_per_p
 -- ---------------------------------------------------------------------------
 -- Locations
 -- ---------------------------------------------------------------------------
-insert into public.locations (name, slug, tagline, address, area, status, default_capacity, sort_order) values
+insert into public.locations (name, slug, tagline, address, area, status, default_capacity, adults_only, sort_order) values
   ('Romeo''s House', 'romeos-house', null,
    '7 Bishop Aboyade Cole St, Victoria Island, Lagos 106104', 'Victoria Island',
-   'inactive', null,  -- closed (December 2026); kept so past bookings keep their venue
+   'inactive', null, false,  -- closed (December 2026); kept so past bookings keep their venue
    1),
   ('Sally''s Fine Wines and Spirits', 'sallys-fine-wines-and-spirits', null,
    '15 Glover Rd, Ikoyi, Lagos 106104', 'Ikoyi',
-   'active', 12, 2),
+   'active', 10, true, 2),  -- 18+ at every session
   ('Art I Do Studio', 'art-i-do-studio', 'Figurine Painting and the Splatter Room',
    '2 Dele Adedeji Street, Lekki Phase I, Lekki 106104, Lagos', 'Lekki Phase 1',
-   'active', 10,  -- Figurine Painting; the Splatter Room has its own room of 5
+   'active', 12, false,  -- Figurine Painting; the Splatter Room has its own room of 5
    3);
 
 insert into public.location_experiences (location_id, experience_id, price_per_person, capacity)
@@ -191,11 +195,22 @@ join public.experiences e on
 -- ---------------------------------------------------------------------------
 -- Booking types
 -- ---------------------------------------------------------------------------
-insert into public.packages (code, name, tagline, min_guests, max_guests, adjustment_percent, inclusions, sort_order) values
-  ('duo',  'The Duo',  'For couples: exactly two guests.', 2, 2, 0,
-   array['Everything in the experience, for two'], 1),
-  ('crew', 'The Crew', 'For groups of 6 to 12.', 6, 12, 0,
-   array['Everything in the experience, for the whole group', 'One payment for everyone, then each guest registers'], 2);
+-- No group discounts. experience_ids limits a type to some experiences (empty = all).
+insert into public.packages (code, name, tagline, min_guests, max_guests, adjustment_percent, inclusions, sort_order, experience_ids) values
+  ('duo',   'The Duo',   'For any two people: friends, family or colleagues.', 2, 2, 0,
+   array['Everything in the experience, for two'], 1, '{}'),
+  ('squad', 'The Squad', 'For four in the Splatter Room.', 4, 4, 0,
+   array['Everything in the experience, for four', 'One payment for everyone, then each guest registers'], 2,
+   array(select id from public.experiences where slug = 'the-splatter-room')),
+  ('crew',  'The Crew',  'For groups of 6 to 12.', 6, 12, 0,
+   array['Everything in the experience, for the whole group', 'One payment for everyone, then each guest registers'], 3,
+   array(select id from public.experiences where slug = 'figurine-painting'));
+
+-- Sally's has no 9 PM session (weekly closure; editable in admin).
+insert into public.location_weekly_closures (location_id, weekday, session_template_id)
+select l.id, d, t.id
+  from public.locations l, generate_series(1, 7) d, public.session_templates t
+ where l.slug = 'sallys-fine-wines-and-spirits' and t.start_time = '21:00';
 
 -- ---------------------------------------------------------------------------
 -- Add-ons: names from the brief; prices to be set by the owner (inactive until then)
@@ -216,24 +231,37 @@ insert into public.faq_items (category, question, answer_md, sort_order) values
 ('experience', 'Do I need any artistic experience?',
  'None at all. The Art I Do team is there to help, and nobody is grading you (except maybe Chief Brushwell, if he turns up).', 2),
 ('experience', 'What''s included?',
- 'Every standard booking includes the Art I Do Universe icebreaker and a character card, your creative activity and figurine, paints, brushes and equipment, aprons, help from our team, food platters and drinks, all in a two-hour session.', 3),
+ 'Every standard booking includes the Art I Do Universe icebreaker and a character card, your creative activity and figurine, paints, brushes and equipment, aprons, help from our team, food platters and drinks, all in a two-and-a-half-hour session.', 3),
 ('experience', 'Can I take my artwork home?',
  'Yes. Your creation goes home with you.', 4),
 ('experience', 'How long is a session?',
- 'Two hours, starting with the 30-minute Art I Do Universe icebreaker.', 5),
+ 'Two and a half hours, starting with the 30-minute Art I Do Universe icebreaker.', 5),
+('experience', 'What times are the sessions?',
+$faq$Every session is **two and a half hours**. Pick your date and time when you book.
+
+**Art I Do Studio, Lekki Phase 1**
+- 12:00 PM – 2:30 PM
+- 3:00 PM – 5:30 PM
+- 6:00 PM – 8:30 PM (18+)
+- 9:00 PM – 11:30 PM (18+)
+
+**Sally's, Ikoyi** (18+ at every session)
+- 12:00 PM – 2:30 PM
+- 3:00 PM – 5:30 PM
+- 6:00 PM – 8:30 PM$faq$, 6),
 ('experience', 'How does the icebreaker work?',
- 'When you arrive, you pick a mystery number. After a short guessing game run by your host, you receive the character card that matches your number: a fictional name, a profession, a personality and one fun mission. You keep your new identity while you create. It''s included in every standard booking at no extra cost, and you never choose a character in advance.', 6),
+ 'When you arrive, you pick a mystery number. After a short guessing game run by your host, you receive the character card that matches your number: a fictional name, a profession, a personality and one fun mission. You keep your new identity while you create. It''s included in every standard booking at no extra cost, and you never choose a character in advance.', 7),
 ('experience', 'What is the Splatter Room?',
- 'Yes. The Splatter Room is open at the Art I Do Studio in Lekki Phase 1, for up to 5 guests per session. Suit up, grab the paint and let it fly.', 7),
+ 'The Splatter Room is open at the Art I Do Studio in Lekki Phase 1. Book it for 2 guests (The Duo) or 4 guests (The Squad). Suit up, grab the paint and let it fly.', 8),
 -- Bookings
 ('bookings', 'Can I book for just two people?',
- 'Yes. The Duo is for couples: exactly two guests.', 1),
+ 'Yes. The Duo is for exactly two guests: friends, family, colleagues, anyone.', 1),
 ('bookings', 'Can one person pay for the whole group?',
  'Yes. The organiser pays for everyone in one bank transfer. Once the payment is verified, you get a group code to share, and each guest registers with their own age range and allergies.', 2),
 ('bookings', 'What about groups larger than 12?',
- 'Groups larger than 12 are private events. Send us an enquiry and we''ll prepare a quotation.', 3),
+ 'Groups larger than 12 at the Art I Do Studio, or 10 at Sally''s, are private events. Send us an enquiry and we''ll prepare a quotation.', 3),
 ('bookings', 'Can children come?',
- 'Yes. Tell us at booking if anyone is under 18, with their ages, so we can prepare the right figurines, food and setup. Under-18s can book daytime sessions only; evening sessions are 18+.', 4),
+ 'Yes, at the Art I Do Studio. Tell us at booking if anyone is under 18, with their ages, so we can prepare the right figurines, food and setup. Under-18s can book the daytime sessions (12:00 PM and 3:00 PM); evening sessions are 18+. Sally''s in Ikoyi is 18+ at every session.', 4),
 ('bookings', 'How do I pay?',
  'By bank transfer only. After you book, you''ll see our account details, the exact amount and your booking reference to use as the narration. Upload your receipt, and we confirm your booking once we''ve verified the payment.', 5),
 ('bookings', 'Can I change my booking?',
@@ -253,7 +281,7 @@ insert into public.faq_items (category, question, answer_md, sort_order) values
 ('practical', 'When should I arrive?',
  'At least 10 minutes before your session starts, so you can pick your mystery number.', 2),
 ('practical', 'What if I''m late?',
- 'Sessions end on time at the two-hour mark, even if guests arrive late, so please give yourself time.', 3),
+ 'Sessions end on time at the two-and-a-half-hour mark, even if guests arrive late, so please give yourself time.', 3),
 ('practical', 'Is there parking?',
  'Parking varies by venue. Message us on WhatsApp and we''ll tell you what to expect.', 4),
 ('practical', 'What should I wear?',

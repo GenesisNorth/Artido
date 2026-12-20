@@ -80,7 +80,7 @@ export default async function LocationPage({ params }: PageProps<"/locations/[sl
       <Section tone="cream">
         <div className="grid gap-8 lg:grid-cols-3">
           <div className="space-y-6 lg:col-span-2">
-            <h2 className="font-display text-3xl font-extrabold uppercase text-turquoise-ink">What&apos;s on here</h2>
+            <h2 className="font-display text-3xl font-extrabold uppercase text-turquoise-ink">What you can do here</h2>
             {offers.length === 0 && <p className="text-ink-soft">Experiences will be announced soon.</p>}
             {offers.map((e) => (
               <div key={e.id} className="rounded-[var(--radius-card)] bg-white p-6">
@@ -111,7 +111,7 @@ export default async function LocationPage({ params }: PageProps<"/locations/[sl
               <h2 className="font-display text-xl font-extrabold uppercase text-turquoise-ink">Good to know</h2>
               <ul className="mt-4 space-y-4 text-sm">
                 <li className="flex gap-3"><Users aria-hidden className="size-5 shrink-0 text-turquoise" /><span><strong>Guests per session:</strong> {caps.length === 0 ? "to be confirmed" : caps.length === 1 ? `up to ${caps[0].cap}` : caps.map((c) => `${c.name} up to ${c.cap}`).join(" · ")}</span></li>
-                {!soon && <li className="flex gap-3"><Clock aria-hidden className="size-5 shrink-0 text-turquoise" /><span><strong>Sessions:</strong><br />{sessions.map((s) => <span key={s.id} className="block">{s.label}{s.open_to_under_18 ? "" : " (18+)"}</span>)}</span></li>}
+                {!soon && <li className="flex gap-3"><Clock aria-hidden className="size-5 shrink-0 text-turquoise" /><span><strong>Sessions:</strong><br />{sessions.filter((s) => !loc.closed_session_ids.includes(s.id)).map((s) => <span key={s.id} className="block">{s.label}{s.open_to_under_18 && !loc.adults_only ? "" : " (18+)"}</span>)}</span></li>}
                 {hours.length > 0 && <li className="flex gap-3"><Clock aria-hidden className="size-5 shrink-0 text-turquoise" /><span><strong>Opening hours:</strong>{hours.map(([d, h]) => <span key={d} className="block">{d}: {h}</span>)}</span></li>}
                 <li className="flex gap-3"><ParkingCircle aria-hidden className="size-5 shrink-0 text-turquoise" /><span><strong>Parking:</strong> {loc.parking_info ?? "Varies by venue. Message us on WhatsApp and we'll tell you what to expect."}</span></li>
               </ul>

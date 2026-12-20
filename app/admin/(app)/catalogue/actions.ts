@@ -40,7 +40,7 @@ export async function saveLocation(_p: ActionResult, f: FormData) {
       name, slug: str(f, "slug") || slugify(name), tagline: opt(f, "tagline"), address: opt(f, "address"), area: opt(f, "area"),
       map_url: opt(f, "map_url"), phone: opt(f, "phone"), whatsapp: opt(f, "whatsapp")?.replace(/\D/g, "") || null,
       food_info: opt(f, "food_info"), parking_info: opt(f, "parking_info"), hours, photos,
-      status, default_capacity: capacity, sort_order: int(f, "sort_order") ?? 0,
+      status, default_capacity: capacity, adults_only: bool(f, "adults_only"), sort_order: int(f, "sort_order") ?? 0,
     };
     const { data, error } = id
       ? await sb.from("locations").update(row).eq("id", id).select("id").single()
@@ -144,7 +144,7 @@ export async function saveExperience(_p: ActionResult, f: FormData) {
     if (typeof photos === "string") return photos;
     const row = {
       name, slug: str(f, "slug") || slugify(name), short_desc: opt(f, "short_desc"), description: opt(f, "description"),
-      price_per_person: price, duration_min: duration && !Number.isNaN(duration) ? duration : 120,
+      price_per_person: price, duration_min: duration && !Number.isNaN(duration) ? duration : 150,
       inclusions: lines(f, "inclusions"), photos, status, sort_order: int(f, "sort_order") ?? 0,
     };
     return id ? sb.from("experiences").update(row).eq("id", id) : sb.from("experiences").insert(row);
@@ -162,6 +162,8 @@ export async function savePackage(_p: ActionResult, f: FormData) {
     name: str(f, "name"), code: str(f, "code") || slugify(str(f, "name")).replace(/-/g, "_"), tagline: opt(f, "tagline"),
     min_guests: min, max_guests: max, adjustment_percent: adj ?? 0, inclusions: lines(f, "inclusions"),
     active: bool(f, "active"), sort_order: int(f, "sort_order") ?? 0,
+    // No experience ticked = every experience.
+    experience_ids: f.getAll("experience_ids").map(String).filter((x) => /^[0-9a-f-]{36}$/i.test(x)),
   };
   return adminAction({ owner: true, success: "Booking type saved.", tags: [T.packages, T.availability] }, (sb) =>
     id ? sb.from("packages").update(row).eq("id", id) : sb.from("packages").insert(row));

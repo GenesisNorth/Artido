@@ -8,6 +8,7 @@ import { IdentityCard } from "@/components/site/identity-card";
 import { Journey } from "@/components/site/journey";
 import { LocationCards } from "@/components/site/location-cards";
 import { EventsList } from "@/components/site/events-list";
+import { SHOW_WHATS_ON } from "@/lib/features";
 import { GalleryGrid } from "@/components/site/gallery-grid";
 import { FaqAccordion } from "@/components/site/faq-accordion";
 import {
@@ -78,8 +79,7 @@ export default async function HomePage() {
       <Section tone="blue" id="who-are-you">
         <div className="grid items-center gap-12 lg:grid-cols-2">
           <div>
-            <Eyebrow onBlue>The Art I Do Universe</Eyebrow>
-            <Heading onBlue className="mt-3">Who are you today?</Heading>
+            <Heading onBlue>Who are you today?</Heading>
             <p className="mt-6 max-w-xl text-lg">
               Before the paintbrushes come out, there&apos;s just one little thing. For the next 30 minutes, leave
               your everyday self behind. Pick a number, meet your new identity and get ready to enter the Art I Do
@@ -114,7 +114,8 @@ export default async function HomePage() {
         <LocationCards locations={locations} experiences={experiences} sessions={sessions} bookableIds={bookableIds} />
       </Section>
 
-      {/* 7. What's on */}
+      {/* 7. What's on (hidden while SHOW_WHATS_ON is off) */}
+      {SHOW_WHATS_ON && (
       <Section tone="cream" id="whats-on">
         <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
           <div>
@@ -125,6 +126,7 @@ export default async function HomePage() {
         </div>
         <EventsList events={events} locations={locations} experiences={experiences} sessions={sessions} limit={3} />
       </Section>
+      )}
 
       {/* 8. Private events teaser */}
       <section className="bg-turquoise-deep text-white">

@@ -45,6 +45,7 @@ async function loadCatalogue(): Promise<FlowCatalogue> {
       id: l.id, slug: l.slug, name: l.name, area: l.area, address: l.address,
       status: l.status as "active" | "coming_soon",
       bookable: bookableIds.includes(l.id) && Object.keys(venues[i].offers).length > 0,
+      adultsOnly: l.adults_only,
       maxCapacity: venues[i].maxCapacity,
       experienceIds: l.experience_ids,
       offers: venues[i].offers,

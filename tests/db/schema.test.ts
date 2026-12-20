@@ -57,16 +57,31 @@ describe("seed", () => {
     expect(rows).toEqual([
       { start_time: "12:00:00", open_to_under_18: true },
       { start_time: "15:00:00", open_to_under_18: true },
-      { start_time: "19:00:00", open_to_under_18: false },
+      { start_time: "18:00:00", open_to_under_18: false },
       { start_time: "21:00:00", open_to_under_18: false },
     ]);
   });
 
-  it("has Duo = exactly 2 and Crew = 6–12", async () => {
-    const { rows } = await db.query("select code, min_guests, max_guests from packages order by sort_order");
+  it("has Duo = 2 (all), Squad = 4 (Splatter Room), Crew = 6–12 (Figurine Painting), no discounts", async () => {
+    const { rows } = await db.query(`
+      select p.code, p.min_guests, p.max_guests, p.adjustment_percent,
+             array(select e.slug from experiences e where e.id = any (p.experience_ids) order by e.slug) as for_experiences
+      from packages p order by p.sort_order`);
     expect(rows).toEqual([
-      { code: "duo", min_guests: 2, max_guests: 2 },
-      { code: "crew", min_guests: 6, max_guests: 12 },
+      { code: "duo", min_guests: 2, max_guests: 2, adjustment_percent: 0, for_experiences: [] },
+      { code: "squad", min_guests: 4, max_guests: 4, adjustment_percent: 0, for_experiences: ["the-splatter-room"] },
+      { code: "crew", min_guests: 6, max_guests: 12, adjustment_percent: 0, for_experiences: ["figurine-painting"] },
+    ]);
+  });
+
+  it("Sally's: 10 a session, 18+, no 9 PM session; the Studio takes 12", async () => {
+    const { rows } = await db.query(`
+      select l.slug, l.default_capacity, l.adults_only,
+             (select count(*)::int from location_weekly_closures w where w.location_id = l.id) as weekly_closures
+      from locations l where l.status = 'active' order by l.slug`);
+    expect(rows).toEqual([
+      { slug: "art-i-do-studio", default_capacity: 12, adults_only: false, weekly_closures: 0 },
+      { slug: "sallys-fine-wines-and-spirits", default_capacity: 10, adults_only: true, weekly_closures: 7 },
     ]);
   });
 

@@ -1,4 +1,6 @@
-export const MAIN_NAV = [
+import { SHOW_WHATS_ON } from "@/lib/features";
+
+const ALL_NAV = [
   { href: "/", label: "Home" },
   { href: "/experiences", label: "Experiences" },
   { href: "/locations", label: "Locations" },
@@ -7,6 +9,8 @@ export const MAIN_NAV = [
   { href: "/about", label: "About Us" },
   { href: "/contact", label: "Contact" },
 ] as const;
+
+export const MAIN_NAV = ALL_NAV.filter((item) => SHOW_WHATS_ON || item.href !== "/whats-on");
 
 export const LEGAL_NAV = [
   { href: "/terms", label: "Terms and Conditions" },

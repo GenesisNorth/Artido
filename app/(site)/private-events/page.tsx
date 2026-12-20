@@ -36,7 +36,7 @@ const PARTNERS = [
 ];
 
 const IDEAS = [
-  { image: MOOD.whosWho, title: "Who's who", body: "The 30-minute icebreaker where coworkers drop their job titles and play mystery characters." },
+  { image: MOOD.whosWho, title: "Who you are today", body: "The 30-minute icebreaker where coworkers drop their job titles and play mystery characters." },
   { image: MOOD.passTheFigurine, title: "Pass the figurine", body: "Paint for 15 minutes, then pass your piece to the left when the beat drops." },
   { image: MOOD.splatter, title: "Splatter Room stress relief", body: "Teams suit up and throw paint to a custom playlist.", soon: "At the Art I Do Studio, Lekki Phase 1" },
 ];

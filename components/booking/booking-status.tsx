@@ -225,7 +225,7 @@ function Details({ b }: { b: CustomerBooking }) {
         ))}
         <div className="flex items-baseline justify-between pt-2"><dt className="font-bold">Total</dt><dd className="font-display text-2xl font-extrabold text-turquoise-ink">{naira(b.total)}</dd></div>
       </dl>
-      <p className="mt-4 text-xs text-ink-soft">Arrive at least 10 minutes early. Sessions end on time at the two-hour mark.</p>
+      <p className="mt-4 text-xs text-ink-soft">Arrive at least 10 minutes early. Sessions end on time at the two-and-a-half-hour mark.</p>
     </div>
   );
 }

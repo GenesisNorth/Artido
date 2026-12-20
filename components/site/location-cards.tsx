@@ -79,7 +79,8 @@ export async function LocationCards({
                   <li className="flex gap-3">
                     <Clock aria-hidden className="size-5 shrink-0 text-turquoise" />
                     <span>
-                      <strong>Sessions:</strong> {sessions.map((s) => s.label).join(" · ")}
+                      <strong>Sessions:</strong> {sessions.filter((s) => !loc.closed_session_ids.includes(s.id)).map((s) => s.label).join(" · ")}
+                      {loc.adults_only && <span className="mt-1 block font-semibold">18+ at every session</span>}
                     </span>
                   </li>
                 )}

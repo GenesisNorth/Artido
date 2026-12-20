@@ -10,13 +10,14 @@ import { CheckboxPill, Field, FieldError, FormMessage, inputClass } from "@/comp
 import { ALLERGIES, DIETARY, addDays, dateLong, dateShort, naira } from "@/lib/format";
 import { createBooking, fetchAvailability, type Slot } from "@/app/(site)/book/actions";
 import { Calendar, dayStates } from "./calendar";
-import { EMPTY_STATE, bookableHere, pricePerGuest, type FlowCatalogue, type FlowState } from "./types";
+import { IdentityCard } from "@/components/site/identity-card";
+import { EMPTY_STATE, bookableHere, packageFits, pricePerGuest, type FlowCatalogue, type FlowState } from "./types";
 
 type StepKey = "studio" | "experience" | "group" | "date" | "details";
 const STEP_LABEL: Record<StepKey, string> = {
   studio: "Studio",
   experience: "Experience",
-  group: "Duo or Crew",
+  group: "Your group",
   date: "Date and session",
   details: "Details and payment",
 };
@@ -41,7 +42,7 @@ export function BookingFlow({ catalogue }: { catalogue: FlowCatalogue }) {
     [location, catalogue.experiences],
   );
   const experience = catalogue.experiences.find((e) => e.id === s.experienceId) ?? null;
-  const pkg = catalogue.packages.find((p) => p.id === s.packageId) ?? null;
+  const pkg = catalogue.packages.find((p) => p.id === s.packageId && packageFits(p, s.experienceId)) ?? null;
   const event = catalogue.events.find((e) => e.id === s.eventId) ?? null;
 
   const steps: StepKey[] = useMemo(
@@ -141,7 +142,7 @@ export function BookingFlow({ catalogue }: { catalogue: FlowCatalogue }) {
               </div>
             )}
             {step === "group" && (
-              <GroupStep catalogue={catalogue} s={s} set={set} maxCapacity={offer?.maxCapacity ?? location?.maxCapacity ?? null} ppgFor={(adj) => (unit != null ? pricePerGuest(unit, adj) : null)} onNext={next} locationSlug={location?.slug ?? ""} />
+              <GroupStep catalogue={catalogue} s={s} set={set} maxCapacity={offer?.maxCapacity ?? location?.maxCapacity ?? null} ppgFor={(adj) => (unit != null ? pricePerGuest(unit, adj) : null)} onNext={next} locationSlug={location?.slug ?? ""} adultsOnly={!!location?.adultsOnly} locationName={location?.name ?? ""} />
             )}
             {step === "date" && location && (
               <DateStep catalogue={catalogue} s={s} set={set} locationId={location.id} guests={guests} onNext={next} />
@@ -219,7 +220,7 @@ function stepTitle(step: StepKey) {
   return {
     studio: "Choose your studio",
     experience: "Choose your experience",
-    group: "Duo or Crew?",
+    group: "Who's coming?",
     date: "Pick a date and session",
     details: "Your details and payment",
   }[step];
@@ -306,7 +307,7 @@ function StudioStep({ catalogue, selected, onSelect }: { catalogue: FlowCatalogu
 
 // ---------------------------------------------------------------------------
 function GroupStep({
-  catalogue, s, set, maxCapacity, ppgFor, onNext, locationSlug,
+  catalogue, s, set, maxCapacity, ppgFor, onNext, locationSlug, adultsOnly, locationName,
 }: {
   catalogue: FlowCatalogue;
   s: FlowState;
@@ -315,14 +316,22 @@ function GroupStep({
   ppgFor: (adj: number) => number | null;
   onNext: () => void;
   locationSlug: string;
+  adultsOnly: boolean;
+  locationName: string;
 }) {
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const pkg = catalogue.packages.find((p) => p.id === s.packageId);
+  // Only the booking types this experience takes (e.g. The Squad is Splatter Room only).
+  const packages = catalogue.packages.filter((p) => packageFits(p, s.experienceId));
+  const pkg = packages.find((p) => p.id === s.packageId);
+  // An 18+ venue: nobody under 18, so the question is answered already.
+  useEffect(() => {
+    if (adultsOnly && s.hasUnder18 !== false) set({ hasUnder18: false });
+  }, [adultsOnly, s.hasUnder18, set]);
   const crewMax = (p: { max_guests: number }) => Math.min(p.max_guests, maxCapacity ?? p.max_guests);
 
   const validate = () => {
     const e: Record<string, string> = {};
-    if (!pkg) e.package = "Choose The Duo or The Crew.";
+    if (!pkg) e.package = "Choose who's coming.";
     if (s.hasUnder18 === null) e.u18 = "Please tell us whether anyone is under 18.";
     if (s.hasUnder18) {
       const max = pkg ? (pkg.min_guests === pkg.max_guests ? pkg.min_guests : s.guests) : s.guests;
@@ -335,8 +344,8 @@ function GroupStep({
 
   return (
     <div className="space-y-8">
-      <div className="grid gap-4 sm:grid-cols-2">
-        {catalogue.packages.map((p) => {
+      <div className={cn("grid gap-4", packages.length > 2 ? "sm:grid-cols-3" : "sm:grid-cols-2")}>
+        {packages.map((p) => {
           const exact = p.min_guests === p.max_guests;
           const ppg = ppgFor(p.adjustment_percent);
           const tooBig = !exact && maxCapacity != null && maxCapacity < p.min_guests;
@@ -360,7 +369,7 @@ function GroupStep({
                   {naira(ppg)} per guest{p.adjustment_percent < 0 ? ` (${-p.adjustment_percent}% group saving)` : ""}
                 </span>
               )}
-              {tooBig && <span className="mt-2 block text-sm font-semibold text-red">Sessions here take up to {maxCapacity} guests, too few for a Crew. For a bigger group, send a private event enquiry.</span>}
+              {tooBig && <span className="mt-2 block text-sm font-semibold text-red">Sessions here take up to {maxCapacity} guests, too few for {p.name}. For a bigger group, send a private event enquiry.</span>}
             </ChoiceCard>
           );
         })}
@@ -392,6 +401,12 @@ function GroupStep({
         </div>
       )}
 
+      {adultsOnly ? (
+        <p className="rounded-[var(--radius-card)] bg-white p-6">
+          <span className="font-semibold">{locationName} is 18+ at every session.</span>{" "}
+          <span className="text-ink-soft">Bringing under-18s? Book the Art I Do Studio, where daytime sessions welcome them.</span>
+        </p>
+      ) : (
       <fieldset className="rounded-[var(--radius-card)] bg-white p-6">
         <legend className="sr-only">Under-18s</legend>
         <p className="font-semibold">Is anyone in your group under 18?</p>
@@ -420,12 +435,13 @@ function GroupStep({
                 className={inputClass} />
             </Field>
             <p className="text-sm text-ink-soft sm:col-span-2">
-              This lets the studio prep the right figurines, food and setup. Groups with under-18s can book daytime
-              sessions; evening sessions are 18+.
+              This lets the studio prep the right figurines, food and setup. Groups with under-18s can book the
+              daytime sessions (12:00 PM and 3:00 PM); evening sessions are 18+.
             </p>
           </div>
         )}
       </fieldset>
+      )}
 
       <button type="button" onClick={() => validate() && onNext()} className={buttonClass("solid", "lg", "w-full sm:w-auto")}>
         Choose a date
@@ -493,7 +509,7 @@ function DateStep({
   return (
     <div className="space-y-6">
       <p className="rounded-2xl bg-turquoise-tint px-5 py-4 text-turquoise-ink">
-        Every session is 2 hours and starts with the 30-minute Art I Do Universe icebreaker. Please arrive at least
+        Every session is 2½ hours and starts with the 30-minute Art I Do Universe icebreaker. Please arrive at least
         10 minutes early. Aprons are provided, though paint can occasionally find sneakers: dress for fun!
       </p>
       {error && <FormMessage>{error}</FormMessage>}
@@ -553,6 +569,20 @@ function DateStep({
           )}
         </div>
       </div>
+
+      {s.date && s.templateId && daySlots.some((x) => x.session_template_id === s.templateId) && (
+        <div className="grid items-center gap-6 rounded-[var(--radius-card)] bg-turquoise p-6 text-white sm:grid-cols-[1fr_auto] sm:p-8">
+          <div>
+            <p className="font-display text-sm font-extrabold uppercase tracking-[0.2em] text-white/80">{s.sessionLabel}</p>
+            <h3 className="mt-2 font-display text-3xl font-extrabold uppercase">Who are you today?</h3>
+            <p className="mt-3 max-w-md">
+              Your session opens with the 30-minute icebreaker. Everyone picks a mystery number and becomes someone
+              new for the day. Your character is waiting at the studio.
+            </p>
+          </div>
+          <IdentityCard compact />
+        </div>
+      )}
 
       <FieldError error={noSlotError ?? undefined} />
       <button
@@ -750,7 +780,7 @@ function Summary({
 }) {
   const loc = catalogue.locations.find((l) => l.id === s.locationId);
   const exp = catalogue.experiences.find((e) => e.id === s.experienceId);
-  const pkg = catalogue.packages.find((p) => p.id === s.packageId);
+  const pkg = catalogue.packages.find((p) => p.id === s.packageId && packageFits(p, s.experienceId));
   const row = (label: string, value: React.ReactNode) => (
     <div className="flex justify-between gap-4 py-2">
       <dt className="text-ink-soft">{label}</dt>
@@ -780,14 +810,14 @@ function Summary({
           <dd className="font-display text-2xl font-extrabold text-turquoise-ink">{total != null && pkg ? naira(total) : "—"}</dd>
         </div>
       </dl>
-      <p className="mt-4 text-xs text-ink-soft">2-hour session · icebreaker, materials, aprons, food platters and drinks included.</p>
+      <p className="mt-4 text-xs text-ink-soft">2½-hour session · icebreaker, materials, aprons, food platters and drinks included.</p>
     </div>
   );
 }
 
 function MobileSummary({ total, guests, s, catalogue, children }: { total: number | null; guests: number; s: FlowState; catalogue: FlowCatalogue; children: React.ReactNode }) {
   const [open, setOpen] = useState(false);
-  const pkg = catalogue.packages.find((p) => p.id === s.packageId);
+  const pkg = catalogue.packages.find((p) => p.id === s.packageId && packageFits(p, s.experienceId));
   return (
     <div className="fixed inset-x-0 bottom-0 z-40 lg:hidden">
       {open && (

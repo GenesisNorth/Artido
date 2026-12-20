@@ -62,6 +62,10 @@ beforeAll(async () => {
     update experiences set price_per_person = 25000 where slug = 'figurine-painting';
     update location_experiences set price_per_person = null; -- tests price by the experience
     update packages set adjustment_percent = -10 where code = 'crew';
+    -- Most tests use Sally's as a plain 12-place venue with all four sessions;
+    -- its real rules (10 places, 18+, no 9 PM) are tested on their own below.
+    update locations set default_capacity = 12, adults_only = false where slug = 'sallys-fine-wines-and-spirits';
+    delete from location_weekly_closures;
     update addons set price = 15000, active = true where name like 'Celebration%';
     update addons set price = 3000, active = true where name like 'Gift box%';
   `);
@@ -73,9 +77,11 @@ beforeAll(async () => {
     select 'splatter', id from experiences where slug = 'the-splatter-room' union all
     select 'duo', id from packages where code = 'duo' union all
     select 'crew', id from packages where code = 'crew' union all
+    select 'squad', id from packages where code = 'squad' union all
     select 'noon', id from session_templates where start_time = '12:00' union all
     select 'three', id from session_templates where start_time = '15:00' union all
-    select 'seven', id from session_templates where start_time = '19:00' union all
+    select 'seven', id from session_templates where start_time = '18:00' union all
+    select 'nine', id from session_templates where start_time = '21:00' union all
     select 'classic', id from character_sets where name = 'Classic' union all
     select 'decor', id from addons where name like 'Celebration%' union all
     select 'giftbox', id from addons where name like 'Gift box%'`);
@@ -192,8 +198,44 @@ describe("create_booking rules", () => {
       expect(venue).toEqual({ cap: 15, used: 14 });
       expect((await one<{ n: number }>("select experience_max_capacity($1, $2) as n", [ids.studio, ids.splatter])).n).toBe(5);
     } finally {
-      await db.exec("update locations set default_capacity = 10 where id = '" + ids.studio + "'");
+      await db.exec("update locations set default_capacity = 12 where id = '" + ids.studio + "'");
     }
+  });
+
+  it("an adults-only venue refuses under-18s at every session", async () => {
+    await db.exec("update locations set adults_only = true where id = '" + ids.sallys + "'");
+    try {
+      const { rows } = await db.query<{ state: string; open_to_under_18: boolean }>(
+        "select state, open_to_under_18 from get_availability($1, $2::date, $2::date, 6, true)", [ids.sallys, day]);
+      expect(rows.every((r) => r.state === "adults_only" && !r.open_to_under_18)).toBe(true);
+      await expect(
+        book({ session_template_id: ids.noon, has_under_18: true, under_18_count: 1, under_18_ages: "9" }),
+      ).rejects.toThrow("ADULTS_ONLY");
+      await expect(book()).resolves.toBeTruthy();
+    } finally {
+      await db.exec("update locations set adults_only = false where id = '" + ids.sallys + "'");
+    }
+  });
+
+  it("a weekly closure hides a session (Sally's has no 9 PM)", async () => {
+    await db.exec(`insert into location_weekly_closures (location_id, weekday, session_template_id)
+      select '${ids.sallys}', d, '${ids.nine}' from generate_series(1, 7) d`);
+    try {
+      const { rows } = await db.query<{ start_time: string }>(
+        "select start_time::text from get_availability($1, $2::date, $2::date, 2, false)", [ids.sallys, day]);
+      expect(rows.map((r) => r.start_time)).toEqual(["12:00:00", "15:00:00", "18:00:00"]);
+      await expect(book({ session_template_id: ids.nine })).rejects.toThrow("SLOT_CLOSED");
+    } finally {
+      await db.exec("delete from location_weekly_closures");
+    }
+  });
+
+  it("The Squad is exactly 4 and only for the Splatter Room; The Crew is not", async () => {
+    const splatter = { location_id: ids.studio, experience_id: ids.splatter };
+    await expect(book({ ...splatter, package_id: ids.squad, guests: 4 })).resolves.toBeTruthy();
+    await expect(book({ ...splatter, package_id: ids.squad, guests: 3, organiser_email: "b@example.test" })).rejects.toThrow("INVALID_GUESTS");
+    await expect(book({ package_id: ids.squad, guests: 4, organiser_email: "c@example.test" })).rejects.toThrow("INVALID_PACKAGE");
+    await expect(book({ ...splatter, package_id: ids.crew, guests: 6, organiser_email: "d@example.test" })).rejects.toThrow("INVALID_PACKAGE");
   });
 
   it("is not callable by the public directly", async () => {

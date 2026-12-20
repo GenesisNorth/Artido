@@ -48,7 +48,11 @@ export type Location = {
   photos: string[];
   status: "active" | "coming_soon" | "inactive";
   default_capacity: number | null;
+  /** No under-18s at any session here. */
+  adults_only: boolean;
   experience_ids: string[];
+  /** Sessions this venue never runs (closed every day of the week). */
+  closed_session_ids: string[];
   /** What this venue offers: its own price (null = the experience's) and own room size (null = shared places). */
   offers: { experience_id: string; price_per_person: number | null; capacity: number | null }[];
 };
@@ -74,7 +78,14 @@ export type Package = {
   max_guests: number;
   adjustment_percent: number;
   inclusions: string[];
+  /** Experiences this booking type is for. Empty = every experience. */
+  experience_ids: string[];
 };
+
+/** Can this booking type be used for this experience? */
+export function packageFits(pkg: Pick<Package, "experience_ids">, experienceId: string | null | undefined) {
+  return pkg.experience_ids.length === 0 || (experienceId != null && pkg.experience_ids.includes(experienceId));
+}
 
 export type Addon = {
   id: string;
@@ -151,13 +162,24 @@ export async function getLocations(): Promise<Location[]> {
   cacheTag(CATALOGUE_TAGS.locations);
   const rows = await read("locations", (sb) =>
     sb.from("locations")
-      .select("id, name, slug, tagline, address, area, map_url, phone, whatsapp, hours, food_info, parking_info, photos, status, default_capacity, location_experiences(experience_id, price_per_person, capacity)")
-      .order("sort_order"), [] as (Omit<Location, "experience_ids" | "offers"> & { location_experiences: Location["offers"] })[]);
-  return rows.map(({ location_experiences, ...l }) => ({
-    ...l,
-    experience_ids: location_experiences.map((x) => x.experience_id),
-    offers: location_experiences,
-  }));
+      .select("id, name, slug, tagline, address, area, map_url, phone, whatsapp, hours, food_info, parking_info, photos, status, default_capacity, adults_only, location_experiences(experience_id, price_per_person, capacity), location_weekly_closures(weekday, session_template_id)")
+      .order("sort_order"), [] as (Omit<Location, "experience_ids" | "offers" | "closed_session_ids"> & {
+        location_experiences: Location["offers"];
+        location_weekly_closures: { weekday: number; session_template_id: string }[] | null;
+      })[]);
+  return rows.map(({ location_experiences, location_weekly_closures, ...l }) => {
+    const closedDays = new Map<string, Set<number>>();
+    for (const w of location_weekly_closures ?? []) {
+      closedDays.set(w.session_template_id, (closedDays.get(w.session_template_id) ?? new Set()).add(w.weekday));
+    }
+    return {
+      ...l,
+      adults_only: !!l.adults_only,
+      experience_ids: location_experiences.map((x) => x.experience_id),
+      offers: location_experiences,
+      closed_session_ids: [...closedDays].filter(([, days]) => days.size >= 7).map(([id]) => id),
+    };
+  });
 }
 
 export async function getPackages(): Promise<Package[]> {
@@ -165,7 +187,7 @@ export async function getPackages(): Promise<Package[]> {
   cacheLife("hours");
   cacheTag(CATALOGUE_TAGS.packages);
   return read("packages", (sb) =>
-    sb.from("packages").select("id, code, name, tagline, min_guests, max_guests, adjustment_percent, inclusions").order("sort_order"),
+    sb.from("packages").select("id, code, name, tagline, min_guests, max_guests, adjustment_percent, inclusions, experience_ids").eq("active", true).order("sort_order"),
     [] as Package[]);
 }
 

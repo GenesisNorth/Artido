@@ -4,7 +4,7 @@ import { requireStaff } from "@/lib/server/staff";
 import { PageHeader, Panel, Table, Td, adminInput, Label } from "@/components/admin/ui";
 import { ActionForm, SubmitButton } from "@/components/admin/action-form";
 import Link from "next/link";
-import { AreaField, Check, PhotosField, SelectField, STATUS_OPTIONS, TextField } from "@/components/admin/fields";
+import { AreaField, Check, PhotosField, STATUS_OPTIONS, SelectField, TextField } from "@/components/admin/fields";
 import { cn } from "@/lib/cn";
 import { addDays, dateShort, lagosToday } from "@/lib/format";
 import { addClosure, addOpenDate, removeClosure, removeOpenDate, saveLocation, saveSessionCapacity, saveWeeklySchedule } from "../../catalogue/actions";
@@ -52,6 +52,9 @@ export default async function LocationEdit({ params }: PageProps<"/admin/locatio
             <TextField name="default_capacity" label="Guests per session" inputMode="numeric" defaultValue={l?.default_capacity ?? ""} hint="Shared places. Blank = to be confirmed (not bookable, except experiences with their own room)." />
             <SelectField name="status" label="Status" options={STATUS_OPTIONS} defaultValue={l?.status ?? "inactive"} />
             <TextField name="sort_order" label="Order" type="number" defaultValue={l?.sort_order ?? 0} />
+            <div className="self-end pb-2">
+              <Check name="adults_only" label="18+ only (no under-18s at any session)" defaultChecked={l?.adults_only ?? false} />
+            </div>
             <AreaField name="food_info" label="Food and drinks" defaultValue={l?.food_info ?? ""} />
             <AreaField name="parking_info" label="Parking and arrival" defaultValue={l?.parking_info ?? ""} />
             <AreaField name="hours" label="Opening hours (one per line, “Day: hours”)" defaultValue={hours} className="sm:col-span-2" />

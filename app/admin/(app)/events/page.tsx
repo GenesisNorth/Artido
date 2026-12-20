@@ -6,6 +6,7 @@ import { AreaField, Check, PhotosField, SelectField, TextField } from "@/compone
 import { Badge } from "@/components/ui/badge";
 import { dateShort, lagosToday, naira } from "@/lib/format";
 import { deleteEvent, saveEvent } from "../catalogue/actions";
+import { SHOW_WHATS_ON } from "@/lib/features";
 
 export const metadata = { title: "What's On" };
 
@@ -32,7 +33,7 @@ export default async function EventsPage({ searchParams }: PageProps<"/admin/eve
   };
   return (
     <>
-      <PageHeader title="What's On" subtitle="Themed sessions on special dates. Price and capacity override the usual ones for that slot." actions={<a href={past ? "/admin/events" : "/admin/events?past=1"} className="text-sm font-semibold text-turquoise-deep hover:underline">{past ? "Upcoming events" : "Past events"}</a>} />
+      <PageHeader title="What's On" subtitle={`Themed sessions on special dates. Price and capacity override the usual ones for that slot.${SHOW_WHATS_ON ? "" : " The What's On page is hidden on the website for now; published events still reserve their session."}`} actions={<a href={past ? "/admin/events" : "/admin/events?past=1"} className="text-sm font-semibold text-turquoise-deep hover:underline">{past ? "Upcoming events" : "Past events"}</a>} />
       <div className="space-y-3">
         {(rows ?? []).length === 0 && <Panel><p className="text-ink-soft">{past ? "No past events." : "No upcoming events."}</p></Panel>}
         {(rows ?? []).map((e: Ev) => (
